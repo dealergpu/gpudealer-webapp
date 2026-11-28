@@ -70,7 +70,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     { path: "/compute/request", lastModified: now, changeFrequency: "yearly" as const, priority: 0.4 },
-    { path: "/return-policy", lastModified: now, changeFrequency: "yearly" as const, priority: 0.3 },
+    ...["/return-policy", "/privacy", "/terms"].map((path) => ({
+      path,
+      lastModified: now,
+      changeFrequency: "yearly" as const,
+      priority: 0.3,
+    })),
     ...listings.slice(0, MAX_LISTINGS).map((listing) => {
       const images = [...(listing.images ?? [])]
         .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))

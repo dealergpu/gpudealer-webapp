@@ -131,6 +131,16 @@ export default function SignUp() {
         </>
       )}
 
+      {!submitted && (
+        <p className="mt-6 text-center text-xs text-muted-foreground">
+          {a.agreeStart}{" "}
+          <Link href="/terms" className="underline underline-offset-4 hover:text-foreground">{t.legal.termsOfService}</Link>{" "}
+          {a.agreeAnd}{" "}
+          <Link href="/privacy" className="underline underline-offset-4 hover:text-foreground">{t.legal.privacyPolicy}</Link>
+          {a.agreeEnd}
+        </p>
+      )}
+
       <p className="mt-6 text-center text-sm text-muted-foreground">
         {a.haveAccount}{" "}
         <Link href="/sign-in" onClick={keepNextParam(router, "/sign-in")} className="font-semibold text-accent hover:text-accent/80">

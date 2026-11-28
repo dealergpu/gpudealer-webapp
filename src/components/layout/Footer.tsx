@@ -104,6 +104,12 @@ export async function Footer() {
             <Link href="/return-policy" className="text-xs text-muted-foreground transition-colors hover:text-foreground">
               {f.returnPolicy}
             </Link>
+            <Link href="/privacy" className="text-xs text-muted-foreground transition-colors hover:text-foreground">
+              {f.privacyPolicy}
+            </Link>
+            <Link href="/terms" className="text-xs text-muted-foreground transition-colors hover:text-foreground">
+              {f.termsOfService}
+            </Link>
             <LanguageSwitcher />
           </div>
           <p className="font-mono text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{f.motto}</p>

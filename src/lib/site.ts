@@ -8,6 +8,10 @@ export const SITE_NAME = "GPUDealer";
 export const SITE_DESCRIPTION =
   "GPUDealer — used GPUs, AI servers, memory and compute hardware. Find. Sell. Request.";
 
+/** The company that operates GPUDealer — named on the legal pages. */
+export const LEGAL_ENTITY = "Merchkart Inc.";
+export const CONTACT_EMAILS = ["contact@gpudealer.com", "dealergpu@gmail.com"] as const;
+
 /**
  * schema.org BreadcrumbList for a trail of site paths, e.g. [["Compute", "/compute"]].
  * URLs point at the given locale's version of each page.

@@ -88,7 +88,9 @@
     "dashboard": "Dashboard",
     "rights": "© {year} GPUDealer. All rights reserved.",
     "returnPolicy": "Return policy",
-    "motto": "Find. Sell. Request."
+    "motto": "Find. Sell. Request.",
+    "privacyPolicy": "Privacy policy",
+    "termsOfService": "Terms of service"
   },
   "notFound": {
     "eyebrow": "Error 404",
@@ -483,7 +485,10 @@
     "createAccount": "Create Account",
     "haveAccount": "Already have an account?",
     "signInLink": "Sign in",
-    "continueWithGoogle": "Continue with Google"
+    "continueWithGoogle": "Continue with Google",
+    "agreeStart": "By creating an account, you agree to our",
+    "agreeAnd": "and",
+    "agreeEnd": "."
   },
   "pageTitles": {
     "sell": "Sell hardware",
@@ -1327,6 +1332,430 @@
     "contactUs": "contact us",
     "lookingFor": ". Looking for something specific?",
     "requestHardware": "Request hardware"
+  },
+  "legal": {
+    "eyebrow": "Legal",
+    "lastUpdated": "Last updated {date}",
+    "lastUpdatedDate": "November 28, 2026",
+    "onThisPage": "On this page",
+    "contactHeading": "Contact us",
+    "operatedBy": "GPUDealer is operated by",
+    "location": "Toronto, Ontario, Canada",
+    "emailUs": "Email us at",
+    "or": "or",
+    "translationNote": "",
+    "privacyPolicy": "Privacy Policy",
+    "termsOfService": "Terms of Service",
+    "returnPolicy": "Return Policy",
+    "related": "Related policies"
+  },
+  "privacyPolicy": {
+    "metaTitle": "Privacy Policy",
+    "description": "How GPUDealer, operated by Merchkart Inc., collects, uses, shares and protects your personal information.",
+    "titleStart": "Privacy",
+    "titleEm": "policy.",
+    "contactBody": "For questions about this policy, or to access, correct or delete your information, contact us. We respond within 30 days.",
+    "sections": [
+      {
+        "id": "who-we-are",
+        "heading": "Who we are",
+        "body": [
+          "GPUDealer (gpudealer.com) is operated by Merchkart Inc., a company registered in Toronto, Ontario, Canada (\"Merchkart\", \"we\", \"us\"). Merchkart is responsible for the personal information collected through GPUDealer.",
+          "This policy explains what we collect when you use the GPUDealer website, API and related services, how we use and share it, and the choices you have. By using GPUDealer you agree to this policy and our Terms of Service."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "information-you-give-us",
+        "heading": "Information you give us",
+        "body": [
+          "You can browse GPUDealer without an account. When you create an account or use features that need one, you may give us:"
+        ],
+        "items": [
+          "Account details: your email address and password, or your name and email address from Google if you sign in with Google. Passwords are handled by our authentication provider; we never see them in plain text.",
+          "Profile details: username, name, company, city, country, phone number, headline, bio, social and website links, and profile and cover pictures.",
+          "Listings: hardware details, price, quantity, condition, location, description and photos.",
+          "Hardware requests: the hardware you need, quantity, budget, destination, deadline and notes.",
+          "Messages and other content: comments, messages to sellers, reports about listings, contact-form messages and compute requests.",
+          "API keys you create, and how they're used."
+        ],
+        "after": []
+      },
+      {
+        "id": "information-collected-automatically",
+        "heading": "Information collected automatically",
+        "body": [],
+        "items": [
+          "Device and log data: IP address, browser and device type, pages visited, referring page and timestamps. Our hosting and API servers record this for security and to keep the service running.",
+          "Approximate location: the country your IP address is in, provided by Cloudflare, which we use to choose the site's language.",
+          "Analytics: we use Google Analytics to understand how GPUDealer is used, such as pages viewed, time on site and device type. Google Analytics uses cookies.",
+          "Activity on GPUDealer: searches and filters, listings viewed and saved, and clicks on links to other websites and providers."
+        ],
+        "after": []
+      },
+      {
+        "id": "public-sources",
+        "heading": "Information from public sources",
+        "body": [
+          "Some listings are gathered from public marketplaces such as eBay, Facebook Marketplace and Reddit. For these, we store normalized hardware details (such as model, price, condition and stated location) and a link to the original listing. We don't intentionally collect those sellers' contact details. If you posted a listing that appears on GPUDealer and want it removed, contact us."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "how-we-use-information",
+        "heading": "How we use your information",
+        "body": [],
+        "items": [
+          "To run GPUDealer: your account, listings, hardware requests, saved listings, comments and API keys.",
+          "To show your public profile and the content you publish.",
+          "To connect buyers and sellers, for example by delivering your message to a seller.",
+          "To look for hardware that matches your requests and contact you about it.",
+          "To understand supply and demand and improve GPUDealer, using information such as searches, requested models, quantities, prices and regions.",
+          "To keep GPUDealer safe: preventing spam, fraud and abuse, enforcing rate limits and reviewing reports.",
+          "To send service emails, such as sign-in links, account confirmations and replies to your messages.",
+          "To meet our legal obligations and enforce our Terms of Service."
+        ],
+        "after": [
+          "We don't sell your personal information. We may publish aggregated statistics, such as demand by GPU model or region, that don't identify you."
+        ]
+      },
+      {
+        "id": "whats-public",
+        "heading": "What's public",
+        "body": [
+          "GPUDealer is a public marketplace. Anyone, including search engines, can see:"
+        ],
+        "items": [
+          "your username, name, profile and cover pictures, headline, bio, company, city, country and links;",
+          "your published and sold listings;",
+          "your comments on listings."
+        ],
+        "after": [
+          "Your email address and phone number aren't shown on your public profile. Hardware requests are private: other users can't browse them."
+        ]
+      },
+      {
+        "id": "how-we-share-information",
+        "heading": "How we share information",
+        "body": [],
+        "items": [
+          "With other users, as needed for a feature you use: for example, a seller sees the message you send them and your username.",
+          "With service providers who process information on our behalf: Supabase (authentication, database and file storage), Cloudflare (hosting, content delivery and security) and Google (analytics and Google sign-in).",
+          "With potential sellers or suppliers, to help fill a hardware request: we may share the hardware, quantity, budget and destination you asked for, but not your contact details without your permission.",
+          "When required by law, or to protect the rights, safety and property of GPUDealer, our users or others.",
+          "As part of a merger, acquisition, financing or sale of all or part of our business, in which case this policy continues to apply to your information."
+        ],
+        "after": []
+      },
+      {
+        "id": "cookies",
+        "heading": "Cookies and local storage",
+        "body": [],
+        "items": [
+          "Sign-in cookies keep you signed in. GPUDealer needs these to work when you're signed in.",
+          "A language cookie remembers the language you chose.",
+          "Analytics cookies from Google Analytics.",
+          "Your browser's local storage keeps small preferences on your device, such as your theme, the providers you've selected to compare, and a listing you asked to save while signing in (cleared after 30 minutes)."
+        ],
+        "after": [
+          "You can block or delete cookies in your browser settings, but signing in won't work without the sign-in cookies. You can opt out of Google Analytics with Google's browser add-on."
+        ]
+      },
+      {
+        "id": "international-transfers",
+        "heading": "Where your information is stored",
+        "body": [
+          "Merchkart is based in Canada. Our service providers may store and process your information in the United States and other countries. Those countries' laws may differ from yours, and authorities there may be able to access the information under their laws."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "retention",
+        "heading": "How long we keep information",
+        "body": [
+          "We keep your account information while your account is open. When you ask us to delete your account, we delete or anonymize your personal information within a reasonable time, unless we need to keep some of it to meet legal obligations, resolve disputes, prevent fraud or abuse, or enforce our terms. Copies may remain in backups for a limited time. Aggregated information that doesn't identify you may be kept."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "security",
+        "heading": "Security",
+        "body": [
+          "We use reasonable safeguards to protect your information, including encrypted connections (HTTPS) and access controls. No method of transmission or storage is completely secure, so we can't guarantee absolute security. Keep your password and API keys private, and tell us right away if you think your account has been compromised."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "your-rights",
+        "heading": "Your rights",
+        "body": [
+          "Under Canada's Personal Information Protection and Electronic Documents Act (PIPEDA) and, depending on where you live, other privacy laws, you may have the right to:"
+        ],
+        "items": [
+          "access the personal information we hold about you;",
+          "correct information that's inaccurate or incomplete;",
+          "ask us to delete your information;",
+          "withdraw your consent, or object to or limit some uses of your information;",
+          "receive a copy of your information in a portable format;",
+          "complain to a privacy regulator, such as the Office of the Privacy Commissioner of Canada."
+        ],
+        "after": [
+          "You can update most profile details yourself from your account settings. For anything else, contact us. We may need to verify your identity before acting on a request."
+        ]
+      },
+      {
+        "id": "children",
+        "heading": "Children",
+        "body": [
+          "GPUDealer isn't intended for anyone under 18, and we don't knowingly collect personal information from children. If you believe a child has given us personal information, contact us and we'll delete it."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "changes",
+        "heading": "Changes to this policy",
+        "body": [
+          "We may update this policy from time to time. We'll post the new version on this page and change the \"Last updated\" date. If we make significant changes, we'll let you know by email or with a notice on GPUDealer."
+        ],
+        "items": [],
+        "after": []
+      }
+    ]
+  },
+  "termsOfService": {
+    "metaTitle": "Terms of Service",
+    "description": "The terms for using GPUDealer, a marketplace and discovery platform for used GPUs and AI hardware operated by Merchkart Inc.",
+    "titleStart": "Terms of",
+    "titleEm": "service.",
+    "contactBody": "If you have questions about these terms, contact us.",
+    "sections": [
+      {
+        "id": "agreement",
+        "heading": "Agreement to these terms",
+        "body": [
+          "These Terms of Service (\"Terms\") govern your use of GPUDealer, including gpudealer.com, the GPUDealer API and related services. GPUDealer is operated by Merchkart Inc., a company registered in Toronto, Ontario, Canada (\"Merchkart\", \"we\", \"us\").",
+          "By using GPUDealer or creating an account, you agree to these Terms and to our Privacy Policy. If you don't agree, don't use GPUDealer. If you use GPUDealer on behalf of a company or other organization, you confirm that you're authorized to accept these Terms for it."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "what-gpudealer-is",
+        "heading": "What GPUDealer is, and isn't",
+        "body": [
+          "GPUDealer is a marketplace and discovery platform. It helps people find used GPUs, AI servers, memory and other compute hardware, list hardware for sale, and request hardware they can't find. GPUDealer does not:"
+        ],
+        "items": [
+          "own, sell or hold the hardware listed on the site;",
+          "ship, store, handle or deliver hardware;",
+          "inspect, test, authenticate or verify hardware, its condition, its specifications or whether it's genuine;",
+          "verify the identity of sellers or buyers, unless a listing or profile is clearly marked as verified by GPUDealer;",
+          "process payments, hold funds or provide escrow;",
+          "guarantee any listing, price, availability or transaction."
+        ],
+        "after": [
+          "Any purchase is made directly between the buyer and the seller, or on a third-party platform. Merchkart is not a party to the transaction, not an agent or broker for either party, and not responsible for completing it, for the hardware, or for payment, delivery, returns or refunds."
+        ]
+      },
+      {
+        "id": "accounts",
+        "heading": "Eligibility and accounts",
+        "body": [],
+        "items": [
+          "You must be at least 18 years old, or the age of majority where you live, to create an account.",
+          "Give accurate information and keep it up to date.",
+          "Keep your password and API keys confidential. You're responsible for everything done with your account.",
+          "We may refuse, suspend or close accounts that break these Terms or put other users at risk."
+        ],
+        "after": []
+      },
+      {
+        "id": "selling",
+        "heading": "Listing hardware for sale",
+        "body": [
+          "If you list hardware on GPUDealer, you confirm and agree that:"
+        ],
+        "items": [
+          "you own the hardware or are authorized to sell it, and it isn't stolen, counterfeit or otherwise unlawful to sell;",
+          "your listing accurately describes the hardware, including the exact model, specifications, quantity, condition and any known defects or modifications;",
+          "your photos show the actual hardware and you have the right to use them;",
+          "you'll keep the listing accurate and mark it sold or remove it when the hardware is no longer available;",
+          "you're responsible for the sale, including payment, shipping, taxes, warranties, returns and any agreement you make with the buyer."
+        ],
+        "after": [
+          "We may review listings before or after they're published, and we may reject, remove or delist any listing at our discretion."
+        ]
+      },
+      {
+        "id": "buying",
+        "heading": "Buying hardware",
+        "body": [
+          "You're responsible for deciding whether to buy and for checking the hardware and the seller. Before you pay, confirm the exact model, condition and testing history with the seller, ask for serial numbers and photos, and prefer payment methods and platforms that offer buyer protection. GPUDealer can't recover payments or settle disputes between buyers and sellers. See our Return Policy for more."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "hardware-requests",
+        "heading": "Hardware requests",
+        "body": [
+          "A hardware request tells us and potential sellers what you're looking for. It isn't a binding order and doesn't oblige anyone to sell to you. We may use your request to look for matching hardware and to contact you about it, but we don't guarantee that we'll find a match. If Merchkart ever offers to source hardware for you directly, that will be under a separate written agreement."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "third-party",
+        "heading": "Third-party listings, sites and providers",
+        "body": [
+          "Some listings are gathered from third-party marketplaces such as eBay, Facebook Marketplace and Reddit. They're shown for discovery, identify their source and link to the original listing. GPUDealer isn't affiliated with those marketplaces or sellers unless we say so, and the information may be incomplete or out of date. Purchases made there are governed by that platform's terms.",
+          "The compute comparison pages show prices and features from GPU cloud and inference providers' public information, which may be inaccurate or out of date. Always confirm details on the provider's site. Some links to providers may be affiliate links, which means we may earn a commission.",
+          "We aren't responsible for third-party websites, their content or their practices."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "laws-and-export",
+        "heading": "Export controls and applicable laws",
+        "body": [
+          "Buyers and sellers are each responsible for complying with all laws that apply to buying, selling, exporting and importing hardware, including the export control and sanctions laws of Canada, the United States and other countries. Some high-end GPUs and AI hardware are subject to export restrictions. Don't use GPUDealer to sell or deliver hardware to sanctioned or restricted people, organizations or destinations. Taxes, duties and import fees are the responsibility of the buyer and seller."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "your-content",
+        "heading": "Your content",
+        "body": [
+          "You keep ownership of the content you post, such as listings, photos, requests, comments and profile information. You give Merchkart a worldwide, non-exclusive, royalty-free licence to host, store, reproduce, display, adapt (for example, resize, format or translate) and distribute that content in order to operate, improve and promote GPUDealer. This licence ends when you delete the content, except for copies in backups, content others have already shared, and aggregated information that doesn't identify you.",
+          "You confirm that you have the rights needed to post your content and that it doesn't break any law or anyone else's rights."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "prohibited-conduct",
+        "heading": "What you can't do",
+        "body": [],
+        "items": [
+          "Post false, misleading, fraudulent or duplicate listings, or run scams of any kind.",
+          "List items that aren't compute hardware, or that are illegal to sell.",
+          "Submit fake hardware requests or otherwise manipulate listings, prices or demand.",
+          "Spam, harass, threaten or impersonate anyone.",
+          "Collect other users' personal information or use it for anything other than a transaction on GPUDealer.",
+          "Scrape or copy GPUDealer in bulk, or access it by automated means other than the GPUDealer API.",
+          "Get around rate limits, security or access controls, or interfere with the service, including by uploading malware."
+        ],
+        "after": []
+      },
+      {
+        "id": "moderation",
+        "heading": "Reports and moderation",
+        "body": [
+          "You can report a listing you believe is misleading, fraudulent or breaks these Terms. We may review, reject, edit the formatting of, remove or delist content, and suspend or close accounts, at our discretion and with or without notice. We aren't obliged to monitor content, and a report doesn't oblige us to take any specific action."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "api",
+        "heading": "API use",
+        "body": [
+          "API keys are personal to your account and must be kept secret. API use is subject to rate limits and to these Terms. We may change, limit or stop the API, or revoke keys, at any time. Don't use the API to build a copy of GPUDealer's database or to resell its data."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "our-ip",
+        "heading": "Our intellectual property",
+        "body": [
+          "The GPUDealer name, logo, design and software belong to Merchkart or its licensors. We give you a limited, non-exclusive, revocable permission to use GPUDealer for its intended purpose. You may not use our name or logo without our written permission."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "fees",
+        "heading": "Fees",
+        "body": [
+          "GPUDealer is currently free to use. If we introduce paid features, we'll tell you the price before you're charged, and those features may have additional terms."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "disclaimers",
+        "heading": "Disclaimers",
+        "body": [
+          "GPUDealer is provided \"as is\" and \"as available\". To the fullest extent permitted by law, Merchkart disclaims all warranties, express or implied, including warranties of merchantability, fitness for a particular purpose, title and non-infringement. We don't warrant that listings, prices, users or hardware are accurate, genuine, safe or legal, or that GPUDealer will be uninterrupted or error-free."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "liability",
+        "heading": "Limitation of liability",
+        "body": [
+          "To the fullest extent permitted by law, Merchkart and its directors, officers, employees and agents won't be liable for any indirect, incidental, special, consequential or punitive damages, or for any loss of profits, revenue, data or goodwill. Nor will we be liable for losses arising from transactions between users, the condition or authenticity of hardware, non-delivery, fraud or misconduct by other users, or third-party websites.",
+          "Our total liability for any claim relating to GPUDealer is limited to the greater of CAD $100 or the amount you paid us in the 12 months before the claim. Some jurisdictions don't allow certain limitations, so these apply only to the extent the law allows."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "indemnity",
+        "heading": "Indemnity",
+        "body": [
+          "You agree to indemnify and hold harmless Merchkart and its directors, officers, employees and agents from any claims, losses and expenses (including reasonable legal fees) arising from your use of GPUDealer, your content, your transactions with other users, or your breach of these Terms or of any law."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "termination",
+        "heading": "Ending your use of GPUDealer",
+        "body": [
+          "You can stop using GPUDealer at any time and ask us to delete your account. We may suspend or end your access if you break these Terms or if we stop offering GPUDealer. Sections that by their nature should survive, such as those on content licences, disclaimers, liability, indemnity and governing law, survive termination."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "governing-law",
+        "heading": "Governing law",
+        "body": [
+          "These Terms are governed by the laws of the Province of Ontario and the federal laws of Canada that apply there, without regard to conflict-of-laws rules. You agree that the courts located in Toronto, Ontario have exclusive jurisdiction over any dispute relating to these Terms or GPUDealer, unless the consumer protection laws of the place you live give you the right to bring a claim there."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "changes",
+        "heading": "Changes to these terms",
+        "body": [
+          "We may update these Terms from time to time. We'll post the new version on this page and change the \"Last updated\" date, and for significant changes we'll let you know by email or with a notice on GPUDealer. If you keep using GPUDealer after the changes take effect, you accept the updated Terms."
+        ],
+        "items": [],
+        "after": []
+      },
+      {
+        "id": "general",
+        "heading": "General",
+        "body": [
+          "These Terms, together with our Privacy Policy and Return Policy, are the entire agreement between you and Merchkart about GPUDealer. If any part is found unenforceable, the rest stays in effect. Not enforcing a part of these Terms isn't a waiver of it. You may not transfer your rights under these Terms without our consent; we may transfer ours as part of a merger, acquisition or sale of our business. If these Terms are translated, the English version applies where they differ."
+        ],
+        "items": [],
+        "after": []
+      }
+    ]
   },
   "profile": {
     "website": "Website",
