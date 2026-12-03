@@ -344,6 +344,19 @@ Frontend:
 - Tailwind CSS v4
 - Deployed to Cloudflare Workers via the OpenNext adapter (`@opennextjs/cloudflare`)
 
+Deployment (Cloudflare Workers):
+
+- `pnpm deploy` = `opennextjs-cloudflare build && deploy`; `pnpm cf:preview`
+  runs the built Worker locally in workerd. Config: `wrangler.jsonc`,
+  `open-next.config.ts`, `public/_headers` (immutable `/_next/static`).
+- Requires Node ≥ 22 (`.nvmrc`) — Wrangler refuses older versions.
+- `NEXT_PUBLIC_*` vars are inlined at build time, so they must be present
+  wherever the build runs, not as Worker runtime vars.
+- No incremental cache (R2/KV) is configured, so pages that call the API are
+  `force-dynamic` rather than ISR.
+- Bundle is ~2.7 MB gzipped — near the 3 MB Free-plan Worker limit (10 MB
+  on Paid). Keep heavy libraries out of server code.
+
 Backend is a separate Hono.js repository, deployed independently:
 
 - Hono

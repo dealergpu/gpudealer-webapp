@@ -2,10 +2,31 @@
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "gpudealer",
   "main": ".open-next/worker.js",
-  "compatibility_date": "2025-01-01",
-  "compatibility_flags": ["nodejs_compat"],
+  "compatibility_date": "2026-08-01",
+  // nodejs_compat: required by the OpenNext adapter.
+  // global_fetch_strictly_public: server-side fetch() to our own zone goes out
+  // over the public internet instead of looping back into this Worker.
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
   "assets": {
     "directory": ".open-next/assets",
     "binding": "ASSETS"
+  },
+  "services": [
+    {
+      // Self-reference used by OpenNext for cache revalidation / queueing.
+      // Must match "name" above. See https://opennext.js.org/cloudflare/caching
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "gpudealer"
+    }
+  ],
+  "observability": {
+    "enabled": true
   }
+  // Production domain. Uncomment once the gpudealer.com zone is on Cloudflare
+  // and any existing A/AAAA/CNAME records for these hostnames have been removed
+  // (a Custom Domain can't be attached while another DNS record exists for it).
+  // "routes": [
+  //   { "pattern": "gpudealer.com", "custom_domain": true },
+  //   { "pattern": "www.gpudealer.com", "custom_domain": true }
+  // ]
 }
