@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useRouter } from "@/i18n/navigation";
 import { useI18n } from "@/i18n/client";
 import type { Messages } from "@/i18n/messages";
@@ -65,6 +65,9 @@ export function SellForm() {
 
   const form = useForm<ListingFormValues>({
     resolver: zodResolver(listingSchema),
+    // We scroll to the first error ourselves (see below) so it isn't left
+    // off-screen or under the sticky navbar.
+    shouldFocusError: false,
     defaultValues: {
       category: ListingCategory.GPU,
       condition: ListingCondition.USED,
@@ -77,6 +80,21 @@ export function SellForm() {
 
   const { errors } = form.formState;
 
+  // Bumped whenever validation fails (client-side or from the API); the effect
+  // runs after the error messages have rendered and brings the first one into view.
+  const formRef = useRef<HTMLFormElement>(null);
+  const [errorScrollTick, setErrorScrollTick] = useState(0);
+  useEffect(() => {
+    if (errorScrollTick === 0) return;
+    const message = formRef.current?.querySelector("[data-field-error]");
+    const field = message?.parentElement;
+    if (!field) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    field.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+    field.querySelector<HTMLElement>("input, textarea, button")?.focus({ preventScroll: true });
+  }, [errorScrollTick]);
+  const scrollToFirstError = () => setErrorScrollTick((n) => n + 1);
+
   /** Shows the API's per-field validation messages under the matching inputs. */
   const applyServerErrors = (error: ApiError) => {
     const fields = (error.data as { error?: { fields?: Record<string, unknown> } } | null)?.error?.fields;
@@ -84,7 +102,7 @@ export function SellForm() {
     for (const [key, value] of Object.entries(fields ?? {})) {
       const name = (/^images\b/.test(key) ? "imageUrl" : key) as FieldName;
       if (!(name in listingSchema.shape)) continue;
-      form.setError(name, { message: fieldMessage(value, m.invalidValue) }, { shouldFocus: !applied });
+      form.setError(name, { message: fieldMessage(value, m.invalidValue) });
       applied = true;
     }
     return applied;
@@ -123,6 +141,7 @@ export function SellForm() {
         },
         onError: (error) => {
           const hasFieldErrors = error.status === 400 && applyServerErrors(error);
+          if (hasFieldErrors) scrollToFirstError();
           toast({
             title: m.errorTitle,
             description: hasFieldErrors ? m.fixFields : m.createFailed,
@@ -142,7 +161,7 @@ export function SellForm() {
         description={m.description}
       />
       <div className="container mx-auto max-w-3xl px-4 py-12">
-      <form onSubmit={form.handleSubmit(onSubmit)}>
+      <form ref={formRef} noValidate onSubmit={form.handleSubmit(onSubmit, scrollToFirstError)}>
         <Card className="overflow-hidden border-border mb-6">
           <CardHeader className="bg-muted/30 border-b border-border pb-4">
             <CardTitle>{m.basicInfo}</CardTitle>
@@ -158,7 +177,7 @@ export function SellForm() {
                 {...form.register("title")}
               />
               {errors.title && (
-                <p className="text-sm text-destructive">{errors.title.message}</p>
+                <p data-field-error className="text-sm text-destructive">{errors.title.message}</p>
               )}
             </div>
 
@@ -211,7 +230,7 @@ export function SellForm() {
                   />
                 </div>
                 {errors.price && (
-                  <p className="text-sm text-destructive">{errors.price.message}</p>
+                  <p data-field-error className="text-sm text-destructive">{errors.price.message}</p>
                 )}
               </div>
 
@@ -223,7 +242,7 @@ export function SellForm() {
                   {...form.register("quantity")}
                 />
                 {errors.quantity && (
-                  <p className="text-sm text-destructive">{errors.quantity.message}</p>
+                  <p data-field-error className="text-sm text-destructive">{errors.quantity.message}</p>
                 )}
               </div>
             </div>
@@ -247,7 +266,7 @@ export function SellForm() {
                   {...form.register("manufacturer")}
                 />
                 {errors.manufacturer && (
-                  <p className="text-sm text-destructive">{errors.manufacturer.message}</p>
+                  <p data-field-error className="text-sm text-destructive">{errors.manufacturer.message}</p>
                 )}
               </div>
 
@@ -259,7 +278,7 @@ export function SellForm() {
                   {...form.register("model")}
                 />
                 {errors.model && (
-                  <p className="text-sm text-destructive">{errors.model.message}</p>
+                  <p data-field-error className="text-sm text-destructive">{errors.model.message}</p>
                 )}
               </div>
 
@@ -273,7 +292,7 @@ export function SellForm() {
                       {...form.register("gpuModel")}
                     />
                     {errors.gpuModel && (
-                      <p className="text-sm text-destructive">{errors.gpuModel.message}</p>
+                      <p data-field-error className="text-sm text-destructive">{errors.gpuModel.message}</p>
                     )}
                   </div>
                   <div className="space-y-2">
@@ -287,7 +306,7 @@ export function SellForm() {
                       {...form.register("vramGb")}
                     />
                     {errors.vramGb && (
-                      <p className="text-sm text-destructive">{errors.vramGb.message}</p>
+                      <p data-field-error className="text-sm text-destructive">{errors.vramGb.message}</p>
                     )}
                   </div>
                 </>
@@ -301,7 +320,7 @@ export function SellForm() {
                   {...form.register("imageUrl")}
                 />
                 {errors.imageUrl && (
-                  <p className="text-sm text-destructive">{errors.imageUrl.message}</p>
+                  <p data-field-error className="text-sm text-destructive">{errors.imageUrl.message}</p>
                 )}
               </div>
             </div>
@@ -315,7 +334,7 @@ export function SellForm() {
                   {...form.register("locationCity")}
                 />
                 {errors.locationCity && (
-                  <p className="text-sm text-destructive">{errors.locationCity.message}</p>
+                  <p data-field-error className="text-sm text-destructive">{errors.locationCity.message}</p>
                 )}
               </div>
               <div className="space-y-2">
@@ -326,7 +345,7 @@ export function SellForm() {
                   {...form.register("locationRegion")}
                 />
                 {errors.locationRegion && (
-                  <p className="text-sm text-destructive">{errors.locationRegion.message}</p>
+                  <p data-field-error className="text-sm text-destructive">{errors.locationRegion.message}</p>
                 )}
               </div>
               <div className="space-y-2">
@@ -337,7 +356,7 @@ export function SellForm() {
                   {...form.register("locationCountry")}
                 />
                 {errors.locationCountry && (
-                  <p className="text-sm text-destructive">{errors.locationCountry.message}</p>
+                  <p data-field-error className="text-sm text-destructive">{errors.locationCountry.message}</p>
                 )}
               </div>
             </div>
@@ -351,7 +370,7 @@ export function SellForm() {
                 {...form.register("description")}
               />
               {errors.description && (
-                <p className="text-sm text-destructive">{errors.description.message}</p>
+                <p data-field-error className="text-sm text-destructive">{errors.description.message}</p>
               )}
             </div>
 
