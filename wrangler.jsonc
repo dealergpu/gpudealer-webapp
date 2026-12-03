@@ -1,6 +1,7 @@
 {
   "$schema": "node_modules/wrangler/config-schema.json",
-  "name": "gpudealer",
+  // Must match the Worker name in the Cloudflare dashboard (Workers Builds).
+  "name": "gpudealer-webapp",
   "main": ".open-next/worker.js",
   "compatibility_date": "2026-08-01",
   // nodejs_compat: required by the OpenNext adapter.
@@ -11,14 +12,6 @@
     "directory": ".open-next/assets",
     "binding": "ASSETS"
   },
-  "services": [
-    {
-      // Self-reference used by OpenNext for cache revalidation / queueing.
-      // Must match "name" above. See https://opennext.js.org/cloudflare/caching
-      "binding": "WORKER_SELF_REFERENCE",
-      "service": "gpudealer"
-    }
-  ],
   "observability": {
     "enabled": true
   }
