@@ -8,7 +8,7 @@ import { useForm, useWatch } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
-import { useCreateListing, ListingCategory, ListingCondition, getGetListingsQueryKey } from "@/lib/api";
+import { useCreateListing, ListingCategory, ListingCondition, getGetListingsQueryKey, type ApiError } from "@/lib/api";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -23,7 +23,13 @@ const makeListingSchema = (m: Messages["sell"]) => z.object({
   manufacturer: z.string().optional(),
   model: z.string().optional(),
   gpuModel: z.string().optional(),
-  vramGb: z.coerce.number().optional().or(z.literal("").transform(() => undefined)),
+  // Kept as a string: z.coerce.number() would turn an empty input into 0,
+  // which the API rejects (vramGb must be > 0 when present).
+  vramGb: z
+    .string()
+    .trim()
+    .optional()
+    .refine((v) => !v || (/^\d+$/.test(v) && Number(v) > 0), m.vramPositive),
   quantity: z.coerce.number().min(1, m.quantityMin).default(1),
   condition: z.nativeEnum(ListingCondition),
   price: z.coerce.number().min(1, m.priceMin),
@@ -36,6 +42,17 @@ const makeListingSchema = (m: Messages["sell"]) => z.object({
 });
 
 type ListingFormValues = z.infer<ReturnType<typeof makeListingSchema>>;
+type FieldName = keyof ListingFormValues;
+
+const OPTIONAL_TEXT_FIELDS = [
+  "manufacturer", "model", "gpuModel", "locationCountry", "locationRegion", "locationCity", "description",
+] as const;
+
+/** `error.fields` values may be a message or a list of messages. */
+function fieldMessage(value: unknown, fallback: string): string {
+  if (Array.isArray(value)) return value.map(String).join(" ");
+  return typeof value === "string" ? value : fallback;
+}
 
 export function SellForm() {
   const router = useRouter();
@@ -58,12 +75,37 @@ export function SellForm() {
   const currentCategory = useWatch({ control: form.control, name: "category" });
   const condition = useWatch({ control: form.control, name: "condition" });
 
+  const { errors } = form.formState;
+
+  /** Shows the API's per-field validation messages under the matching inputs. */
+  const applyServerErrors = (error: ApiError) => {
+    const fields = (error.data as { error?: { fields?: Record<string, unknown> } } | null)?.error?.fields;
+    let applied = false;
+    for (const [key, value] of Object.entries(fields ?? {})) {
+      const name = (/^images\b/.test(key) ? "imageUrl" : key) as FieldName;
+      if (!(name in listingSchema.shape)) continue;
+      form.setError(name, { message: fieldMessage(value, m.invalidValue) }, { shouldFocus: !applied });
+      applied = true;
+    }
+    return applied;
+  };
+
   const onSubmit = (data: ListingFormValues) => {
-    const { imageUrl, ...rest } = data;
+    const { imageUrl, vramGb, ...rest } = data;
+    const isGpu = rest.category === ListingCategory.GPU;
+    const body = { ...rest };
+    // Don't send blank optional fields, or GPU-only fields for other categories.
+    for (const name of OPTIONAL_TEXT_FIELDS) {
+      const value = body[name]?.trim();
+      if (value) body[name] = value;
+      else delete body[name];
+    }
+    if (!isGpu) delete body.gpuModel;
     createListing.mutate(
       {
         data: {
-          ...rest,
+          ...body,
+          vramGb: isGpu && vramGb ? Number(vramGb) : undefined,
           images: imageUrl ? [{ url: imageUrl, sortOrder: 0 }] : undefined,
         },
       },
@@ -79,10 +121,11 @@ export function SellForm() {
           // their dashboard, where drafts are listed and can be submitted.
           router.push("/dashboard");
         },
-        onError: () => {
+        onError: (error) => {
+          const hasFieldErrors = error.status === 400 && applyServerErrors(error);
           toast({
             title: m.errorTitle,
-            description: m.createFailed,
+            description: hasFieldErrors ? m.fixFields : m.createFailed,
             variant: "destructive",
           });
         },
@@ -114,8 +157,8 @@ export function SellForm() {
                 placeholder={m.listingTitlePlaceholder}
                 {...form.register("title")}
               />
-              {form.formState.errors.title && (
-                <p className="text-sm text-destructive">{form.formState.errors.title.message}</p>
+              {errors.title && (
+                <p className="text-sm text-destructive">{errors.title.message}</p>
               )}
             </div>
 
@@ -167,8 +210,8 @@ export function SellForm() {
                     {...form.register("price")}
                   />
                 </div>
-                {form.formState.errors.price && (
-                  <p className="text-sm text-destructive">{form.formState.errors.price.message}</p>
+                {errors.price && (
+                  <p className="text-sm text-destructive">{errors.price.message}</p>
                 )}
               </div>
 
@@ -179,6 +222,9 @@ export function SellForm() {
                   type="number"
                   {...form.register("quantity")}
                 />
+                {errors.quantity && (
+                  <p className="text-sm text-destructive">{errors.quantity.message}</p>
+                )}
               </div>
             </div>
 
@@ -200,6 +246,9 @@ export function SellForm() {
                   placeholder={m.manufacturerPlaceholder}
                   {...form.register("manufacturer")}
                 />
+                {errors.manufacturer && (
+                  <p className="text-sm text-destructive">{errors.manufacturer.message}</p>
+                )}
               </div>
 
               <div className="space-y-2">
@@ -209,6 +258,9 @@ export function SellForm() {
                   placeholder={m.modelPlaceholder}
                   {...form.register("model")}
                 />
+                {errors.model && (
+                  <p className="text-sm text-destructive">{errors.model.message}</p>
+                )}
               </div>
 
               {currentCategory === ListingCategory.GPU && (
@@ -220,6 +272,9 @@ export function SellForm() {
                       placeholder={m.gpuModelPlaceholder}
                       {...form.register("gpuModel")}
                     />
+                    {errors.gpuModel && (
+                      <p className="text-sm text-destructive">{errors.gpuModel.message}</p>
+                    )}
                   </div>
                   <div className="space-y-2">
                     <Label htmlFor="vramGb">{m.vram}</Label>
@@ -227,8 +282,13 @@ export function SellForm() {
                       id="vramGb"
                       type="number"
                       placeholder={m.vramPlaceholder}
+                      min={1}
+                      aria-invalid={!!errors.vramGb}
                       {...form.register("vramGb")}
                     />
+                    {errors.vramGb && (
+                      <p className="text-sm text-destructive">{errors.vramGb.message}</p>
+                    )}
                   </div>
                 </>
               )}
@@ -240,8 +300,8 @@ export function SellForm() {
                   placeholder="https://..."
                   {...form.register("imageUrl")}
                 />
-                {form.formState.errors.imageUrl && (
-                  <p className="text-sm text-destructive">{form.formState.errors.imageUrl.message}</p>
+                {errors.imageUrl && (
+                  <p className="text-sm text-destructive">{errors.imageUrl.message}</p>
                 )}
               </div>
             </div>
@@ -254,6 +314,9 @@ export function SellForm() {
                   placeholder={m.cityPlaceholder}
                   {...form.register("locationCity")}
                 />
+                {errors.locationCity && (
+                  <p className="text-sm text-destructive">{errors.locationCity.message}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="locationRegion">{m.region} <span className="text-muted-foreground font-normal text-xs ml-1">{t.common.optional}</span></Label>
@@ -262,6 +325,9 @@ export function SellForm() {
                   placeholder={m.regionPlaceholder}
                   {...form.register("locationRegion")}
                 />
+                {errors.locationRegion && (
+                  <p className="text-sm text-destructive">{errors.locationRegion.message}</p>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="locationCountry">{m.country} <span className="text-muted-foreground font-normal text-xs ml-1">{t.common.optional}</span></Label>
@@ -270,6 +336,9 @@ export function SellForm() {
                   placeholder={m.countryPlaceholder}
                   {...form.register("locationCountry")}
                 />
+                {errors.locationCountry && (
+                  <p className="text-sm text-destructive">{errors.locationCountry.message}</p>
+                )}
               </div>
             </div>
 
@@ -281,6 +350,9 @@ export function SellForm() {
                 placeholder={m.descriptionPlaceholder}
                 {...form.register("description")}
               />
+              {errors.description && (
+                <p className="text-sm text-destructive">{errors.description.message}</p>
+              )}
             </div>
 
           </CardContent>

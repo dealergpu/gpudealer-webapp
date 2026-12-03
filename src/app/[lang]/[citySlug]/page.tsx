@@ -12,14 +12,12 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { CITY_PAGES, getCityPage, localizeCity } from "@/lib/cities";
 import { SITE_NAME } from "@/lib/site";
 
-// Fully static: one page per configured city, built at deploy time. Any
-// other top-level path 404s here rather than matching this segment.
+// Rendered per request. Don't prerender with `dynamicParams = false`: on
+// Cloudflare (OpenNext, no incremental cache) prerendered HTML is never
+// served, and a cache miss on a `fallback: false` route becomes a 404 for
+// every city. Unknown slugs 404 via `notFound()` below.
 // Listings are fetched client-side by <CityListings>, so they stay live.
-export const dynamicParams = false;
-
-export function generateStaticParams() {
-  return CITY_PAGES.map((city) => ({ citySlug: city.slug }));
-}
+export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ citySlug: string }> };
 
