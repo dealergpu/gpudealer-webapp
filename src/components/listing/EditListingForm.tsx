@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useState, type ComponentProps, type ReactNode } from "react";
 import { Link, useRouter } from "@/i18n/navigation";
 import { useI18n } from "@/i18n/client";
 import type { Messages } from "@/i18n/messages";
@@ -23,7 +23,18 @@ import {
 import { useAuth } from "@/lib/auth-context";
 import { createClientSafely } from "@/lib/supabase/client";
 import { photoPathFromUrl, removeListingPhotos } from "@/lib/supabase/listing-photos";
-import { PhotoManager, type PhotoItem } from "@/components/listing/PhotoManager";
+import { PhotoManager } from "@/components/listing/PhotoManager";
+import { fmt } from "@/i18n/format";
+import {
+  MAX_LISTING_PHOTOS,
+  isPendingPhoto,
+  photoErrorMessage,
+  photoSrc,
+  saveListingPhotos,
+  toImagesBody,
+  toPhotoItems,
+  type PhotoItem,
+} from "@/lib/listing-photos";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -126,19 +137,9 @@ function toUpdateBody(values: EditValues, dirty: Partial<Record<FieldName, boole
   return body;
 }
 
-function toPhotoItems(listing: Listing): PhotoItem[] {
-  return [...(listing.images ?? [])]
-    .sort((a, b) => (a.sortOrder ?? 0) - (b.sortOrder ?? 0))
-    .map((image) => ({
-      key: image.id ?? crypto.randomUUID(),
-      url: image.url,
-      altText: image.altText ?? "",
-      status: "ready" as const,
-    }));
-}
-
-const photosSignature = (photos: PhotoItem[]) =>
-  JSON.stringify(photos.map((p) => [p.url, p.altText.trim()]));
+/** Identifies the stored photos (order + alt text), to detect changes. */
+const storedPhotosSignature = (photos: PhotoItem[]) =>
+  JSON.stringify(photos.filter((p) => !isPendingPhoto(p)).map((p) => [photoSrc(p), p.altText.trim()]));
 
 /** `error.fields` values may be a message or a list of messages. */
 function fieldMessage(value: unknown, fallback: string): string {
@@ -197,10 +198,15 @@ function EditListingFields({ listing }: { listing: Listing }) {
   const [supabase] = useState(createClientSafely);
   const updateListing = useUpdateListing();
 
-  const [photos, setPhotos] = useState<PhotoItem[]>(() => toPhotoItems(listing));
-  const [initialPhotos] = useState(() => photos);
-  // Storage paths uploaded during this edit session, for cleanup.
-  const sessionUploads = useRef<string[]>([]);
+  const [photos, setPhotos] = useState<PhotoItem[]>(() => toPhotoItems(listing.images));
+  // The photos the API has stored, in order. Moves forward after each save.
+  const [storedPhotos, setStoredPhotos] = useState<PhotoItem[]>(() => photos);
+  const [photosError, setPhotosError] = useState<string | null>(null);
+  // "saving" → PATCH /listings/{id}; "uploading" → new photos.
+  const [phase, setPhase] = useState<"idle" | "saving" | "uploading">("idle");
+  const busy = phase !== "idle";
+  // The slug can change when a draft's title is edited; keep the latest.
+  const [savedListing, setSavedListing] = useState(listing);
 
   const form = useForm<EditValues>({
     resolver: zodResolver(editSchema),
@@ -211,104 +217,149 @@ function EditListingFields({ listing }: { listing: Listing }) {
   const ecc = useWatch({ control: form.control, name: "ecc" });
   const { errors, dirtyFields } = form.formState;
 
-  const photosChanged = photosSignature(photos) !== photosSignature(initialPhotos);
-  const photosBusy = photos.some((p) => p.status === "uploading");
-  const photosFailed = photos.some((p) => p.status === "error");
+  // Staged photos are only uploaded on save, so leaving uploads nothing.
+  const handleCancel = () => router.push("/dashboard");
 
-  const handleCancel = () => {
-    if (supabase) void removeListingPhotos(supabase, sessionUploads.current);
-    router.push("/dashboard");
-  };
-
-  const applyServerErrors = (error: ApiError) => {
+  const applyServerErrors = (error: ApiError, sentImages: PhotoItem[]) => {
     const fields = (error.data as { error?: { fields?: Record<string, unknown> } } | null)?.error?.fields;
     if (!fields) return false;
+    const photoErrors: string[] = [];
     for (const [key, value] of Object.entries(fields)) {
       const imageMatch = /^images\.(\d+)/.exec(key);
       if (imageMatch) {
-        const index = Number(imageMatch[1]);
-        setPhotos((prev) =>
-          prev.map((p, i) => (i === index ? { ...p, status: "error", error: fieldMessage(value, e.invalidValue) } : p)),
-        );
+        // Number the photo as the user sees it (pending photos weren't sent).
+        const sentIndex = Number(imageMatch[1]);
+        const shownIndex = photos.indexOf(sentImages[sentIndex]);
+        const n = (shownIndex === -1 ? sentIndex : shownIndex) + 1;
+        photoErrors.push(`${fmt(t.photos.photoN, { n })}: ${fieldMessage(value, e.invalidValue)}`);
       } else if (key in editSchema.shape) {
         form.setError(key as FieldName, { message: fieldMessage(value, e.invalidValue) });
       }
     }
+    setPhotosError(photoErrors.length > 0 ? photoErrors.join(" ") : null);
     return true;
   };
 
-  const onSubmit = (values: EditValues) => {
-    if (photosBusy) {
-      toast({ title: e.photosUploading, description: e.photosUploadingBody });
-      return;
+  /** Handles 401/403 the same way for every request; returns true if handled. */
+  const handleAuthErrors = (error: unknown) => {
+    if (!(error instanceof ApiError)) return false;
+    if (error.status === 401) {
+      toast({ title: e.sessionExpired, description: e.signInAgain, variant: "destructive" });
+      router.push("/sign-in");
+      return true;
     }
-    if (photosFailed) {
-      toast({
-        title: e.photosFailed,
-        description: e.photosFailedBody,
-        variant: "destructive",
-      });
-      return;
+    if (error.status === 403) {
+      toast({ title: e.notOwnerTitle, variant: "destructive" });
+      return true;
     }
+    return false;
+  };
 
+  /** Best-effort delete of original photos the user removed (own folder only). */
+  const cleanUpRemovedPhotos = (kept: PhotoItem[]) => {
+    if (!supabase || !user) return;
+    const keptUrls = new Set(kept.map(photoSrc));
+    const removed = storedPhotos
+      .filter((p) => !isPendingPhoto(p) && !keptUrls.has(photoSrc(p)))
+      .map((p) => photoPathFromUrl(photoSrc(p)))
+      // Only files in the user's own folder — anything else isn't theirs to delete.
+      .filter((path): path is string => !!path && path.startsWith(`${user.id}/`));
+    void removeListingPhotos(supabase, removed);
+  };
+
+  /** Uploads staged photos (all, or only `onlyKeys`); returns the error, if any. */
+  const uploadPhotos = async (current: PhotoItem[], onlyKeys?: string[]) => {
+    setPhase("uploading");
+    setPhotos(
+      current.map((p) =>
+        isPendingPhoto(p) && (!onlyKeys || onlyKeys.includes(p.key)) ? { ...p, uploading: true, error: undefined } : p,
+      ),
+    );
+    const result = await saveListingPhotos(listing.id, current, { fallbackError: t.photos.uploadFailed, onlyKeys });
+    setPhotos(result.photos);
+    if (!result.error) setStoredPhotos(result.photos.filter((p) => !isPendingPhoto(p)));
+    return result.error;
+  };
+
+  const reportPhotoError = (error: unknown) => {
+    if (handleAuthErrors(error)) return;
+    toast({
+      title: e.photosPartialTitle,
+      description: photoErrorMessage(error, t.photos.uploadFailed),
+      variant: "destructive",
+    });
+  };
+
+  const onSubmit = async (values: EditValues) => {
+    if (busy) return;
+    const snapshot = photos;
     const body = toUpdateBody(values, dirtyFields);
-    if (photosChanged) {
-      body.images = photos.map((p) => ({
-        url: p.url!,
-        ...(p.altText.trim() ? { altText: p.altText.trim() } : {}),
-      }));
-    }
-    if (Object.keys(body).length === 0) {
+    const hasPending = snapshot.some(isPendingPhoto);
+    const storedChanged = storedPhotosSignature(snapshot) !== storedPhotosSignature(storedPhotos);
+    // Only the existing photos the user kept, in order. Applying removals
+    // first leaves room under the photo limit for the new uploads.
+    if (storedChanged) body.images = toImagesBody(snapshot);
+    if (Object.keys(body).length === 0 && !hasPending) {
       toast({ title: e.noChanges });
       return;
     }
 
-    updateListing.mutate(
-      { id: listing.id, data: body },
-      {
-        onSuccess: (response) => {
-          if (supabase && photosChanged) {
-            const keptUrls = new Set(photos.map((p) => p.url));
-            const removedOriginals = initialPhotos
-              .filter((p) => p.url && !keptUrls.has(p.url))
-              .map((p) => photoPathFromUrl(p.url!))
-              // Only files in the user's own folder — anything else isn't theirs to delete.
-              .filter((path): path is string => !!path && !!user && path.startsWith(`${user.id}/`));
-            const discardedUploads = sessionUploads.current.filter(
-              (path) => !photos.some((p) => p.url && photoPathFromUrl(p.url) === path),
-            );
-            void removeListingPhotos(supabase, [...removedOriginals, ...discardedUploads]);
-          }
-          queryClient.invalidateQueries({ queryKey: getGetListingsQueryKey() });
-          queryClient.invalidateQueries({ queryKey: getGetListingQueryKey(listing.id) });
-          toast({ title: e.updated, description: e.updatedBody });
-          // The slug can change when a draft's title is edited, so always
-          // navigate with the one the API just returned.
-          router.push(listingPath(response.data));
-          router.refresh();
-        },
-        onError: (error) => {
-          if (error.status === 401) {
-            toast({ title: e.sessionExpired, description: e.signInAgain, variant: "destructive" });
-            router.push("/sign-in");
-            return;
-          }
-          if (error.status === 403) {
-            toast({ title: e.notOwnerTitle, variant: "destructive" });
-            return;
-          }
-          if (error.status === 404) {
-            toast({ title: e.notFoundTitle, description: e.removed, variant: "destructive" });
-            return;
-          }
-          if (error.status === 400 && applyServerErrors(error)) {
-            toast({ title: e.fixFields, variant: "destructive" });
-            return;
-          }
-          toast({ title: e.saveFailed, description: e.pleaseTryAgain, variant: "destructive" });
-        },
-      },
-    );
+    setPhotosError(null);
+    let latest = savedListing;
+    if (Object.keys(body).length > 0) {
+      setPhase("saving");
+      try {
+        latest = (await updateListing.mutateAsync({ id: listing.id, data: body })).data;
+      } catch (err) {
+        setPhase("idle");
+        const error = err as ApiError;
+        if (handleAuthErrors(error)) return;
+        if (error.status === 404) {
+          toast({ title: e.notFoundTitle, description: e.removed, variant: "destructive" });
+          return;
+        }
+        if (error.status === 400 && applyServerErrors(error, snapshot.filter((p) => !isPendingPhoto(p)))) {
+          toast({ title: e.fixFields, variant: "destructive" });
+          return;
+        }
+        toast({ title: e.saveFailed, description: e.pleaseTryAgain, variant: "destructive" });
+        return;
+      }
+      // The field changes are saved, whatever happens to the photos next.
+      setSavedListing(latest);
+      form.reset(values);
+      if (storedChanged) {
+        cleanUpRemovedPhotos(snapshot);
+        setStoredPhotos(snapshot.filter((p) => !isPendingPhoto(p)));
+      }
+      queryClient.invalidateQueries({ queryKey: getGetListingsQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getGetListingQueryKey(listing.id) });
+    }
+
+    if (hasPending) {
+      const error = await uploadPhotos(snapshot);
+      queryClient.invalidateQueries({ queryKey: getGetListingsQueryKey() });
+      queryClient.invalidateQueries({ queryKey: getGetListingQueryKey(listing.id) });
+      if (error) {
+        // Stay on the page: failed photos show an error and a Retry button.
+        setPhase("idle");
+        reportPhotoError(error);
+        return;
+      }
+    }
+
+    toast({ title: e.updated, description: e.updatedBody });
+    router.push(listingPath(latest));
+    router.refresh();
+  };
+
+  const retryPhoto = async (key: string) => {
+    if (busy) return;
+    const error = await uploadPhotos(photos, [key]);
+    setPhase("idle");
+    queryClient.invalidateQueries({ queryKey: getGetListingQueryKey(listing.id) });
+    if (error) reportPhotoError(error);
+    else toast({ title: t.photos.uploaded });
   };
 
   const field = (name: FieldName, label: string, input: ReactNode, required = false) => (
@@ -451,26 +502,16 @@ function EditListingFields({ listing }: { listing: Listing }) {
         <Card className="overflow-hidden border-border mb-8">
           <CardHeader className="bg-muted/30 border-b border-border pb-4">
             <CardTitle>{e.photos}</CardTitle>
-            <CardDescription>{e.photosDescription}</CardDescription>
+            <CardDescription>{fmt(e.photosDescription, { max: MAX_LISTING_PHOTOS })}</CardDescription>
           </CardHeader>
           <CardContent className="p-6">
-            {supabase && user ? (
-              <PhotoManager
-                photos={photos}
-                setPhotos={setPhotos}
-                supabase={supabase}
-                supabaseUserId={user.id}
-                listingId={listing.id}
-                onUploaded={(path) => sessionUploads.current.push(path)}
-              />
-            ) : (
-              <p className="text-sm text-muted-foreground">{e.photosUnavailable}</p>
-            )}
+            <PhotoManager photos={photos} setPhotos={setPhotos} disabled={busy} onRetry={retryPhoto} />
+            {photosError && <p className="mt-4 text-sm text-destructive" role="alert">{photosError}</p>}
           </CardContent>
         </Card>
 
         <div className="flex flex-col-reverse sm:flex-row sm:justify-end gap-3">
-          <Button type="button" variant="outline" onClick={handleCancel}>
+          <Button type="button" variant="outline" disabled={busy} onClick={handleCancel}>
             {t.common.cancel}
           </Button>
           <Button
@@ -478,9 +519,9 @@ function EditListingFields({ listing }: { listing: Listing }) {
             type="submit"
             size="lg"
             className="font-bold px-8"
-            disabled={updateListing.isPending || photosBusy}
+            disabled={busy}
           >
-            {updateListing.isPending ? t.common.saving : photosBusy ? e.uploadingPhotos : e.saveChanges}
+            {phase === "saving" ? t.common.saving : phase === "uploading" ? e.uploadingPhotos : e.saveChanges}
           </Button>
         </div>
       </form>

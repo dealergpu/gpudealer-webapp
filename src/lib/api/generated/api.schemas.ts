@@ -258,6 +258,7 @@ export interface ListingInput {
   locationCountry?: string;
   locationRegion?: string;
   locationCity?: string;
+  /** @maxItems 3 */
   images?: ListingInputImagesItem[];
 }
 
@@ -311,12 +312,16 @@ export interface ListingUpdate {
   ecc?: boolean | null;
   /** @nullable */
   formFactor?: string | null;
-  /** @maxItems 20 */
+  /** @maxItems 3 */
   images?: ListingUpdateImagesItem[];
 }
 
 export interface ListingStatusUpdate {
   status: ListingStatus;
+}
+
+export interface ListingImagesResponse {
+  data: ListingImage[];
 }
 
 export interface ListingResponse {
@@ -1172,6 +1177,22 @@ export type GetListingsParams = {
    * @maximum 100
    */
   limit?: number;
+};
+
+export type UploadListingImagesBodyOne = {
+  /**
+   * @minItems 1
+   * @maxItems 3
+   */
+  files: Blob[];
+};
+
+export type UploadListingImagesBodyTwo = {
+  /**
+   * @minItems 1
+   * @maxItems 3
+   */
+  urls: string[];
 };
 
 export type GetListingCommentsParams = {

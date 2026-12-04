@@ -856,6 +856,27 @@ Keep required fields minimal.
 
 The goal is to make listing a piece of hardware take less than three minutes.
 
+## Listing photos
+
+Max 3 per listing, JPEG/PNG/WebP, 2 MB each (`src/lib/listing-photos.ts`).
+The browser never writes listing photos to Supabase Storage — the API
+stores them.
+
+- `PhotoManager` only stages photos locally (files as object-URL previews,
+  or https image URLs). Nothing is uploaded until the form saves.
+- Files over 2 MB are shrunk in the browser (max 2048 px, JPEG) before
+  being rejected.
+- Uploads go through `uploadListingImageFiles` / `importListingImageUrls`
+  (`src/lib/api/listing-images.ts`) to `POST /listings/{id}/images`, never
+  the generated hook (it JSON-encodes the body).
+- `saveListingPhotos()` uploads staged photos and, if the order or alt text
+  differs, PATCHes the full ordered `images` list.
+- Create: `POST /listings` without images, then upload. If the upload fails,
+  the listing already exists as a DRAFT, so go to its edit page rather than
+  letting the form be resubmitted.
+- Edit: PATCH the kept existing photos first (frees room under the limit),
+  then upload. Failed photos keep a Retry button.
+
 ---
 
 # 21. Request Form

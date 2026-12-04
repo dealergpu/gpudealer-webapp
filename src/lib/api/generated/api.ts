@@ -66,6 +66,7 @@ import type {
   ListingCommentRepliesResponse,
   ListingCommentResponse,
   ListingCommentsResponse,
+  ListingImagesResponse,
   ListingInput,
   ListingReportInput,
   ListingReportResponse,
@@ -77,6 +78,8 @@ import type {
   PublicProfileResponse,
   SavedListingResponse,
   SavedListingsResponse,
+  UploadListingImagesBodyOne,
+  UploadListingImagesBodyTwo,
   UserProfileResponse,
   UserProfileUpdate,
   UsernameCheckResponse,
@@ -905,6 +908,117 @@ export const useUpdateListingStatus = <
 > => {
   return useMutation(
     getUpdateListingStatusMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getUploadListingImagesUrl = (id: string) => {
+  return `/api/v1/listings/${id}/images`;
+};
+
+/**
+ * Uploads photos (multipart `files`) or imports public https image URLs (JSON `{ urls }`). The API checks the bytes (JPEG, PNG or WebP only), size (max 2 MB each), at most 3 per request and at most 3 per listing in total, existing photos included. New photos are appended after the existing ones, in the order sent. Returns ALL of the listing's images sorted by sortOrder; the new ones are the last N entries. Rate limited to 20 uploads/min per user.
+ * @summary Add photos to a listing (auth required, seller only)
+ */
+export const uploadListingImages = async (
+  id: string,
+  uploadListingImagesBody:
+    UploadListingImagesBodyOne | UploadListingImagesBodyTwo,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<ListingImagesResponse> => {
+  return customFetch<ListingImagesResponse>(getUploadListingImagesUrl(id), {
+    ...options,
+    method: "POST",
+    body: JSON.stringify(uploadListingImagesBody),
+  });
+};
+
+export const getUploadListingImagesMutationOptions = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof uploadListingImages>>,
+    TError,
+    {
+      id: string;
+      data: BodyType<UploadListingImagesBodyOne | UploadListingImagesBodyTwo>;
+    },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof uploadListingImages>>,
+  TError,
+  {
+    id: string;
+    data: BodyType<UploadListingImagesBodyOne | UploadListingImagesBodyTwo>;
+  },
+  TContext
+> => {
+  const mutationKey = ["uploadListingImages"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof uploadListingImages>>,
+    {
+      id: string;
+      data: BodyType<UploadListingImagesBodyOne | UploadListingImagesBodyTwo>;
+    }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return uploadListingImages(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UploadListingImagesMutationResult = NonNullable<
+  Awaited<ReturnType<typeof uploadListingImages>>
+>;
+export type UploadListingImagesMutationBody = BodyType<
+  UploadListingImagesBodyOne | UploadListingImagesBodyTwo
+>;
+export type UploadListingImagesMutationError = ErrorType<ApiErrorResponse>;
+
+/**
+ * @summary Add photos to a listing (auth required, seller only)
+ */
+export const useUploadListingImages = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof uploadListingImages>>,
+      TError,
+      {
+        id: string;
+        data: BodyType<UploadListingImagesBodyOne | UploadListingImagesBodyTwo>;
+      },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof uploadListingImages>>,
+  TError,
+  {
+    id: string;
+    data: BodyType<UploadListingImagesBodyOne | UploadListingImagesBodyTwo>;
+  },
+  TContext
+> => {
+  return useMutation(
+    getUploadListingImagesMutationOptions(options),
     queryClient,
   );
 };

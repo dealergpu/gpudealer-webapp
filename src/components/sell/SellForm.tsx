@@ -9,6 +9,9 @@ import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useQueryClient } from "@tanstack/react-query";
 import { useCreateListing, ListingCategory, ListingCondition, getGetListingsQueryKey, type ApiError } from "@/lib/api";
+import { MAX_LISTING_PHOTOS, photoErrorMessage, saveListingPhotos, type PhotoItem } from "@/lib/listing-photos";
+import { PhotoManager } from "@/components/listing/PhotoManager";
+import { fmt } from "@/i18n/format";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,7 +40,6 @@ const makeListingSchema = (m: Messages["sell"]) => z.object({
   locationCountry: z.string().optional(),
   locationRegion: z.string().optional(),
   locationCity: z.string().optional(),
-  imageUrl: z.string().url(m.urlInvalid).optional().or(z.literal("").transform(() => undefined)),
   description: z.string().optional(),
 });
 
@@ -62,6 +64,11 @@ export function SellForm() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const createListing = useCreateListing();
+  const [photos, setPhotos] = useState<PhotoItem[]>([]);
+  // "creating" → POST /listings; "uploading" → photos; "done" → navigating away.
+  // Once the listing exists the form stays locked, so it can't be created twice.
+  const [phase, setPhase] = useState<"idle" | "creating" | "uploading" | "done">("idle");
+  const busy = phase !== "idle";
 
   const form = useForm<ListingFormValues>({
     resolver: zodResolver(listingSchema),
@@ -100,7 +107,7 @@ export function SellForm() {
     const fields = (error.data as { error?: { fields?: Record<string, unknown> } } | null)?.error?.fields;
     let applied = false;
     for (const [key, value] of Object.entries(fields ?? {})) {
-      const name = (/^images\b/.test(key) ? "imageUrl" : key) as FieldName;
+      const name = key as FieldName;
       if (!(name in listingSchema.shape)) continue;
       form.setError(name, { message: fieldMessage(value, m.invalidValue) });
       applied = true;
@@ -108,8 +115,9 @@ export function SellForm() {
     return applied;
   };
 
-  const onSubmit = (data: ListingFormValues) => {
-    const { imageUrl, vramGb, ...rest } = data;
+  const onSubmit = async (data: ListingFormValues) => {
+    if (busy) return;
+    const { vramGb, ...rest } = data;
     const isGpu = rest.category === ListingCategory.GPU;
     const body = { ...rest };
     // Don't send blank optional fields, or GPU-only fields for other categories.
@@ -119,39 +127,57 @@ export function SellForm() {
       else delete body[name];
     }
     if (!isGpu) delete body.gpuModel;
-    createListing.mutate(
-      {
-        data: {
-          ...body,
-          vramGb: isGpu && vramGb ? Number(vramGb) : undefined,
-          images: imageUrl ? [{ url: imageUrl, sortOrder: 0 }] : undefined,
-        },
-      },
-      {
-        onSuccess: () => {
-          queryClient.invalidateQueries({ queryKey: getGetListingsQueryKey() });
-          toast({
-            title: m.createdTitle,
-            description: m.createdBody,
-          });
-          // New listings start as DRAFT, which the public (unauthenticated,
-          // server-rendered) detail page can't see — send the seller to
-          // their dashboard, where drafts are listed and can be submitted.
-          router.push("/dashboard");
-        },
-        onError: (error) => {
-          const hasFieldErrors = error.status === 400 && applyServerErrors(error);
-          if (hasFieldErrors) scrollToFirstError();
-          toast({
-            title: m.errorTitle,
-            description: hasFieldErrors ? m.fixFields : m.createFailed,
-            variant: "destructive",
-          });
-        },
-      }
-    );
-  };
 
+    // 1. Create the listing (photos are added afterwards, through the API).
+    setPhase("creating");
+    let listingId: string;
+    try {
+      const created = await createListing.mutateAsync({
+        data: { ...body, vramGb: isGpu && vramGb ? Number(vramGb) : undefined },
+      });
+      listingId = created.data.id;
+    } catch (err) {
+      setPhase("idle");
+      const error = err as ApiError;
+      const hasFieldErrors = error.status === 400 && applyServerErrors(error);
+      if (hasFieldErrors) scrollToFirstError();
+      toast({
+        title: m.errorTitle,
+        description: hasFieldErrors ? m.fixFields : m.createFailed,
+        variant: "destructive",
+      });
+      return;
+    }
+
+    // 2. Upload staged photos. The listing already exists as a DRAFT, so a
+    // failure here must not let the user resubmit (that would duplicate it):
+    // send them to its edit page to retry the photos instead.
+    let photoError: unknown = null;
+    if (photos.length > 0) {
+      setPhase("uploading");
+      setPhotos((prev) => prev.map((p) => (p.kind === "existing" ? p : { ...p, uploading: true, error: undefined })));
+      const result = await saveListingPhotos(listingId, photos, { fallbackError: t.photos.uploadFailed });
+      setPhotos(result.photos);
+      photoError = result.error;
+    }
+
+    setPhase("done");
+    queryClient.invalidateQueries({ queryKey: getGetListingsQueryKey() });
+    if (photoError) {
+      toast({
+        title: m.photosFailedTitle,
+        description: fmt(m.photosFailedBody, { message: photoErrorMessage(photoError, t.photos.uploadFailed) }),
+        variant: "destructive",
+      });
+      router.push(`/listing/${listingId}/edit`);
+      return;
+    }
+    toast({ title: m.createdTitle, description: m.createdBody });
+    // New listings start as DRAFT, which the public (unauthenticated,
+    // server-rendered) detail page can't see — send the seller to
+    // their dashboard, where drafts are listed and can be submitted.
+    router.push("/dashboard");
+  };
 
   return (
     <>
@@ -250,7 +276,7 @@ export function SellForm() {
           </CardContent>
         </Card>
 
-        <Card className="overflow-hidden border-border mb-8">
+        <Card className="overflow-hidden border-border mb-6">
           <CardHeader className="bg-muted/30 border-b border-border pb-4">
             <CardTitle>{m.specs}</CardTitle>
             <CardDescription>{m.specsDescription}</CardDescription>
@@ -311,18 +337,6 @@ export function SellForm() {
                   </div>
                 </>
               )}
-
-              <div className="space-y-2">
-                <Label htmlFor="imageUrl">{m.imageUrl} <span className="text-muted-foreground font-normal text-xs ml-1">{t.common.optional}</span></Label>
-                <Input
-                  id="imageUrl"
-                  placeholder="https://..."
-                  {...form.register("imageUrl")}
-                />
-                {errors.imageUrl && (
-                  <p data-field-error className="text-sm text-destructive">{errors.imageUrl.message}</p>
-                )}
-              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
@@ -377,8 +391,20 @@ export function SellForm() {
           </CardContent>
         </Card>
 
+        <Card className="overflow-hidden border-border mb-8">
+          <CardHeader className="bg-muted/30 border-b border-border pb-4">
+            <CardTitle>
+              {m.photos} <span className="text-muted-foreground font-normal text-xs ml-1">{t.common.optional}</span>
+            </CardTitle>
+            <CardDescription>{fmt(m.photosDescription, { max: MAX_LISTING_PHOTOS })}</CardDescription>
+          </CardHeader>
+          <CardContent className="p-6">
+            <PhotoManager photos={photos} setPhotos={setPhotos} disabled={busy} />
+          </CardContent>
+        </Card>
+
         <div className="flex justify-end gap-4">
-          <Button type="button" variant="outline" onClick={() => router.push("/dashboard")}>
+          <Button type="button" variant="outline" disabled={busy} onClick={() => router.push("/dashboard")}>
             {t.common.cancel}
           </Button>
           <Button
@@ -386,9 +412,9 @@ export function SellForm() {
             type="submit"
             size="lg"
             className="font-bold px-8"
-            disabled={createListing.isPending}
+            disabled={busy}
           >
-            {createListing.isPending ? m.saving : m.save}
+            {phase === "creating" ? m.creatingListing : phase === "uploading" ? m.uploadingPhotos : busy ? m.saving : m.save}
           </Button>
         </div>
       </form>
