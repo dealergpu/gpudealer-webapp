@@ -70,6 +70,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.6,
     })),
     { path: "/compute/request", lastModified: now, changeFrequency: "yearly" as const, priority: 0.4 },
+    { path: "/advertise", lastModified: now, changeFrequency: "weekly" as const, priority: 0.5 },
     ...["/return-policy", "/privacy", "/terms"].map((path) => ({
       path,
       lastModified: now,

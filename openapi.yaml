@@ -32,6 +32,10 @@ tags:
     description: Personal API key management (session auth only)
   - name: compute
     description: GPU cloud and inference provider comparison (public)
+  - name: ads
+    description: Self-serve banner advertising (public serving, advertiser campaigns and billing)
+  - name: adminAds
+    description: Advertising admin (ADMIN role + browser session)
 
 paths:
   /healthz:
@@ -1625,6 +1629,599 @@ paths:
             application/json:
               schema: { $ref: "#/components/schemas/ApiErrorResponse" }
 
+  # ---------------------------------------------------------------------------
+  # Advertising (public serving + advertiser self-serve)
+  # ---------------------------------------------------------------------------
+  /ads/placements:
+    get:
+      operationId: getAdPlacements
+      tags: [ads]
+      summary: Active ad placements with their active plans and availability (public)
+      responses:
+        "200":
+          description: Placements
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdPlacementsResponse" }
+
+  /ads:
+    get:
+      operationId: getAds
+      tags: [ads]
+      summary: Ads to render in a slot now, random order (public, no-store)
+      description: >-
+        An unknown or inactive placement returns `{ placement: null, ads: [] }`.
+        Empty `ads` means show the "Advertise here" banner.
+      parameters:
+        - name: placement
+          in: query
+          required: true
+          schema: { type: string }
+        - name: limit
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 10, default: 1 }
+      responses:
+        "200":
+          description: Ads for the slot
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ServedAdsResponse" }
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /ads/impressions:
+    post:
+      operationId: recordAdImpressions
+      tags: [ads]
+      summary: Report viewable impressions (public; usually sent with navigator.sendBeacon as text/plain)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdImpressionsInput" }
+      responses:
+        "202":
+          description: Accepted
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdImpressionsResponse" }
+
+  /ads/campaigns:
+    get:
+      operationId: getMyAdCampaigns
+      tags: [ads]
+      summary: The signed-in user's ad campaigns, newest first
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/AdCampaignStatus" }
+        - name: page
+          in: query
+          schema: { type: integer, default: 1, minimum: 1 }
+        - name: limit
+          in: query
+          schema: { type: integer, default: 24, minimum: 1, maximum: 100 }
+      responses:
+        "200":
+          description: Campaigns
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdCampaignsResponse" }
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+    post:
+      operationId: createAdCampaign
+      tags: [ads]
+      summary: Create an ad campaign (starts as DRAFT)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdCampaignInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdCampaignResponse" }
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+        "429":
+          description: Rate limited
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /ads/campaigns/{id}:
+    get:
+      operationId: getMyAdCampaign
+      tags: [ads]
+      summary: One of the signed-in user's campaigns
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Campaign
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdCampaignResponse" }
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+    patch:
+      operationId: updateAdCampaign
+      tags: [ads]
+      summary: Update a campaign (creative changes on ACTIVE/PAUSED/REJECTED send it back to review)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdCampaignUpdate" }
+      responses:
+        "200":
+          description: Updated campaign
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdCampaignResponse" }
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+        "409":
+          description: Not allowed in the current status
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /ads/campaigns/{id}/cancel:
+    post:
+      operationId: cancelAdCampaign
+      tags: [ads]
+      summary: Cancel an unpaid campaign (DRAFT / PENDING_PAYMENT)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Cancelled campaign
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdCampaignResponse" }
+        "409":
+          description: Not cancellable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /ads/campaigns/{id}/pause:
+    post:
+      operationId: pauseAdCampaign
+      tags: [ads]
+      summary: Pause an active campaign (session only)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Paused campaign
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdCampaignResponse" }
+        "409":
+          description: Not pausable
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /ads/campaigns/{id}/resume:
+    post:
+      operationId: resumeAdCampaign
+      tags: [ads]
+      summary: Resume a campaign the advertiser paused (session only)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Resumed campaign
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdCampaignResponse" }
+        "409":
+          description: Not resumable (e.g. slot full, paused by admin)
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /ads/campaigns/{id}/stats:
+    get:
+      operationId: getMyAdCampaignStats
+      tags: [ads]
+      summary: Campaign stats (default last 30 days, max 366)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string } }
+        - { name: to, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdCampaignStatsResponse" }
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /ads/campaigns/{id}/checkout:
+    post:
+      operationId: createAdCheckout
+      tags: [ads]
+      summary: Start a Stripe Checkout for a DRAFT / PENDING_PAYMENT campaign (session only)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdCheckoutInput" }
+      responses:
+        "201":
+          description: Checkout session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdCheckoutResponse" }
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+        "409":
+          description: Not payable, plan unavailable or placement fully booked
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /ads/campaigns/{id}/subscription:
+    patch:
+      operationId: updateAdCampaignSubscription
+      tags: [ads]
+      summary: Turn auto-renew off/on (session only)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdSubscriptionUpdate" }
+      responses:
+        "200":
+          description: Subscription
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdCampaignSubscriptionResponse" }
+        "404":
+          description: No subscription
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+        "409":
+          description: Already ended
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /ads/payments:
+    get:
+      operationId: getMyAdPayments
+      tags: [ads]
+      summary: The signed-in user's ad payments, newest first
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/AdPaymentStatus" }
+        - { name: campaignId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 24, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Payments
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdPaymentsResponse" }
+
+  /ads/billing-portal:
+    post:
+      operationId: createAdBillingPortal
+      tags: [ads]
+      summary: Open a Stripe billing portal session (session only)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdBillingPortalInput" }
+      responses:
+        "201":
+          description: Portal session
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdBillingPortalResponse" }
+        "404":
+          description: No billing account yet
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  # ---------------------------------------------------------------------------
+  # Advertising admin (ADMIN role + browser session)
+  # ---------------------------------------------------------------------------
+  /admin/ads/campaigns:
+    get:
+      operationId: adminGetAdCampaigns
+      tags: [adminAds]
+      summary: All campaigns (PENDING_REVIEW sorts oldest submission first)
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/AdCampaignStatus" }
+        - { name: placement, in: query, schema: { type: string } }
+        - { name: advertiserId, in: query, schema: { type: string } }
+        - name: billingType
+          in: query
+          schema: { $ref: "#/components/schemas/AdBillingType" }
+        - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 24, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Campaigns
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAdCampaignsResponse" }
+        "403":
+          description: Not an admin
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /admin/ads/campaigns/{id}:
+    get:
+      operationId: adminGetAdCampaign
+      tags: [adminAds]
+      summary: Campaign with advertiser, subscription and recent payments
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        "200":
+          description: Campaign
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAdCampaignDetailResponse" }
+        "404":
+          description: Not found
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /admin/ads/campaigns/{id}/status:
+    patch:
+      operationId: adminUpdateAdCampaignStatus
+      tags: [adminAds]
+      summary: Approve, reject, pause, resume or cancel a campaign
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdminAdStatusUpdate" }
+      responses:
+        "200":
+          description: Updated campaign
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAdCampaignDetailResponse" }
+        "400":
+          description: Validation error
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+        "409":
+          description: Transition not allowed or placement full
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /admin/ads/campaigns/{id}/stats:
+    get:
+      operationId: adminGetAdCampaignStats
+      tags: [adminAds]
+      summary: Campaign stats
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+        - { name: from, in: query, schema: { type: string } }
+        - { name: to, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Stats
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdCampaignStatsResponse" }
+
+  /admin/ads/reports:
+    get:
+      operationId: adminGetAdReport
+      tags: [adminAds]
+      summary: Site-wide ad report
+      parameters:
+        - { name: from, in: query, schema: { type: string } }
+        - { name: to, in: query, schema: { type: string } }
+        - { name: placement, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Report
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAdReportResponse" }
+
+  /admin/ads/payments:
+    get:
+      operationId: adminGetAdPayments
+      tags: [adminAds]
+      summary: All ad payments
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/AdPaymentStatus" }
+        - { name: campaignId, in: query, schema: { type: string } }
+        - { name: userId, in: query, schema: { type: string } }
+        - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 24, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Payments
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAdPaymentsResponse" }
+
+  /admin/ads/subscriptions:
+    get:
+      operationId: adminGetAdSubscriptions
+      tags: [adminAds]
+      summary: All ad subscriptions
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: "#/components/schemas/AdSubscriptionStatus" }
+        - { name: page, in: query, schema: { type: integer, default: 1, minimum: 1 } }
+        - { name: limit, in: query, schema: { type: integer, default: 24, minimum: 1, maximum: 100 } }
+      responses:
+        "200":
+          description: Subscriptions
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAdSubscriptionsResponse" }
+
+  /admin/ads/placements:
+    get:
+      operationId: adminGetAdPlacements
+      tags: [adminAds]
+      summary: All placements with all plans
+      responses:
+        "200":
+          description: Placements
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAdPlacementsResponse" }
+    post:
+      operationId: adminCreateAdPlacement
+      tags: [adminAds]
+      summary: Create a placement
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdPlacementInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAdPlacementResponse" }
+        "409":
+          description: Key taken
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /admin/ads/placements/{id}:
+    patch:
+      operationId: adminUpdateAdPlacement
+      tags: [adminAds]
+      summary: Update a placement (key can't change)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdPlacementUpdate" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAdPlacementResponse" }
+
+  /admin/ads/plans:
+    get:
+      operationId: adminGetAdPlans
+      tags: [adminAds]
+      summary: All plans
+      parameters:
+        - { name: placementId, in: query, schema: { type: string } }
+      responses:
+        "200":
+          description: Plans
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAdPlansResponse" }
+    post:
+      operationId: adminCreateAdPlan
+      tags: [adminAds]
+      summary: Create a plan
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdPlanInput" }
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAdPlanResponse" }
+        "409":
+          description: Slug taken
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/ApiErrorResponse" }
+
+  /admin/ads/plans/{id}:
+    patch:
+      operationId: adminUpdateAdPlan
+      tags: [adminAds]
+      summary: Update a plan (billing type, duration and currency can't change)
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: "#/components/schemas/AdPlanUpdate" }
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/AdminAdPlanResponse" }
+
 components:
   schemas:
     HealthStatus:
@@ -2634,3 +3231,830 @@ components:
       required: [data]
       properties:
         data: { $ref: "#/components/schemas/ComputeRequestCreated" }
+
+    # -------------------------------------------------------------------------
+    # Advertising
+    # Money fields are decimal strings ("50", "150.5"); never do float maths.
+    # -------------------------------------------------------------------------
+    AdBillingType:
+      type: string
+      enum: [ONE_TIME, SUBSCRIPTION]
+
+    AdDurationUnit:
+      type: string
+      enum: [DAY, WEEK, MONTH]
+
+    AdCampaignStatus:
+      type: string
+      enum: [DRAFT, PENDING_PAYMENT, PENDING_REVIEW, ACTIVE, PAUSED, REJECTED, CANCELLED]
+
+    AdDeliveryState:
+      type: string
+      enum: [NOT_SERVING, PAUSED, SCHEDULED, SERVING, ENDED]
+
+    AdPauseSource:
+      type: string
+      enum: [ADVERTISER, ADMIN]
+
+    AdPaymentStatus:
+      type: string
+      enum: [PENDING, SUCCEEDED, FAILED, EXPIRED, REFUNDED, PARTIALLY_REFUNDED]
+
+    AdSubscriptionStatus:
+      type: string
+      enum: [INCOMPLETE, INCOMPLETE_EXPIRED, TRIALING, ACTIVE, PAST_DUE, CANCELED, UNPAID, PAUSED]
+
+    AdPlan:
+      type: object
+      required: [id, name, slug, description, billingType, durationUnit, durationCount, amount, compareAtAmount, currency]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: ["string", "null"] }
+        billingType: { $ref: "#/components/schemas/AdBillingType" }
+        durationUnit: { $ref: "#/components/schemas/AdDurationUnit" }
+        durationCount: { type: integer }
+        amount: { type: string }
+        compareAtAmount: { type: ["string", "null"] }
+        currency: { type: string }
+
+    AdPlacement:
+      type: object
+      required: [id, key, name, description, pageType, recommendedWidth, recommendedHeight, plans, maxActiveAds, availableSlots, isAvailable]
+      properties:
+        id: { type: string }
+        key: { type: string }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        pageType: { type: string }
+        recommendedWidth: { type: ["integer", "null"] }
+        recommendedHeight: { type: ["integer", "null"] }
+        plans:
+          type: array
+          items: { $ref: "#/components/schemas/AdPlan" }
+        maxActiveAds: { type: ["integer", "null"] }
+        availableSlots: { type: ["integer", "null"] }
+        isAvailable: { type: boolean }
+
+    AdPlacementsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/AdPlacement" }
+
+    ServedAdPlacement:
+      type: object
+      required: [key, name, pageType, recommendedWidth, recommendedHeight, maxActiveAds, availableSlots, isAvailable]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        pageType: { type: string }
+        recommendedWidth: { type: ["integer", "null"] }
+        recommendedHeight: { type: ["integer", "null"] }
+        maxActiveAds: { type: ["integer", "null"] }
+        availableSlots: { type: ["integer", "null"] }
+        isAvailable: { type: boolean }
+
+    ServedAd:
+      type: object
+      required: [id, headline, title, description, backgroundImageUrl, altText, ctaLabel, sponsored, displayDomain, clickUrl]
+      properties:
+        id: { type: string }
+        headline: { type: string }
+        title: { type: string }
+        description: { type: ["string", "null"] }
+        backgroundImageUrl: { type: string }
+        altText: { type: ["string", "null"] }
+        ctaLabel: { type: ["string", "null"] }
+        sponsored: { type: boolean }
+        displayDomain: { type: string }
+        # Absolute URL on the API domain; records the click and 302s.
+        clickUrl: { type: string }
+
+    ServedAds:
+      type: object
+      required: [placement, ads]
+      properties:
+        placement:
+          oneOf:
+            - $ref: "#/components/schemas/ServedAdPlacement"
+            - type: "null"
+        ads:
+          type: array
+          items: { $ref: "#/components/schemas/ServedAd" }
+
+    ServedAdsResponse:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: "#/components/schemas/ServedAds" }
+
+    AdImpressionsInput:
+      type: object
+      required: [placement, campaignIds]
+      properties:
+        placement: { type: string }
+        campaignIds:
+          type: array
+          minItems: 1
+          maxItems: 10
+          items: { type: string }
+        sourcePage: { type: string }
+        listingId: { type: string }
+
+    AdImpressionsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [recorded]
+          properties:
+            recorded: { type: integer }
+
+    AdCampaignSubscription:
+      type: object
+      required: [status, currentPeriodStart, currentPeriodEnd, cancelAtPeriodEnd, isCollectionPaused, canceledAt]
+      properties:
+        status: { $ref: "#/components/schemas/AdSubscriptionStatus" }
+        currentPeriodStart: { type: ["string", "null"] }
+        currentPeriodEnd: { type: ["string", "null"] }
+        cancelAtPeriodEnd: { type: boolean }
+        isCollectionPaused: { type: boolean }
+        canceledAt: { type: ["string", "null"] }
+
+    AdCampaignSubscriptionResponse:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: "#/components/schemas/AdCampaignSubscription" }
+
+    AdCampaignPlacementRef:
+      type: object
+      required: [id, key, name, pageType]
+      properties:
+        id: { type: string }
+        key: { type: string }
+        name: { type: string }
+        pageType: { type: string }
+
+    AdCampaignPlanRef:
+      type: object
+      required: [id, name, slug, isActive]
+      properties:
+        id: { type: string }
+        name: { type: string }
+        slug: { type: string }
+        isActive: { type: boolean }
+
+    AdCampaign:
+      type: object
+      required:
+        - id
+        - advertiserId
+        - placementId
+        - planId
+        - status
+        - headline
+        - title
+        - description
+        - backgroundImageUrl
+        - altText
+        - ctaLabel
+        - destinationUrl
+        - billingType
+        - durationUnit
+        - durationCount
+        - periods
+        - unitAmount
+        - totalAmount
+        - currency
+        - purchasedPeriods
+        - paidAt
+        - requestedStartAt
+        - startsAt
+        - endsAt
+        - submittedAt
+        - reviewedAt
+        - rejectionReason
+        - cancelledAt
+        - pausedAt
+        - pauseSource
+        - pausedSecondsTotal
+        - createdAt
+        - updatedAt
+        - placement
+        - plan
+        - subscription
+        - deliveryState
+      properties:
+        id: { type: string }
+        advertiserId: { type: string }
+        placementId: { type: string }
+        planId: { type: string }
+        status: { $ref: "#/components/schemas/AdCampaignStatus" }
+        headline: { type: string }
+        title: { type: string }
+        description: { type: ["string", "null"] }
+        backgroundImageUrl: { type: string }
+        altText: { type: ["string", "null"] }
+        ctaLabel: { type: ["string", "null"] }
+        destinationUrl: { type: string }
+        billingType: { $ref: "#/components/schemas/AdBillingType" }
+        durationUnit: { $ref: "#/components/schemas/AdDurationUnit" }
+        durationCount: { type: integer }
+        periods: { type: integer }
+        unitAmount: { type: string }
+        totalAmount: { type: string }
+        currency: { type: string }
+        purchasedPeriods: { type: integer }
+        paidAt: { type: ["string", "null"] }
+        requestedStartAt: { type: ["string", "null"] }
+        startsAt: { type: ["string", "null"] }
+        endsAt: { type: ["string", "null"] }
+        submittedAt: { type: ["string", "null"] }
+        reviewedAt: { type: ["string", "null"] }
+        rejectionReason: { type: ["string", "null"] }
+        cancelledAt: { type: ["string", "null"] }
+        pausedAt: { type: ["string", "null"] }
+        pauseSource:
+          oneOf:
+            - $ref: "#/components/schemas/AdPauseSource"
+            - type: "null"
+        pausedSecondsTotal: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+        placement: { $ref: "#/components/schemas/AdCampaignPlacementRef" }
+        plan: { $ref: "#/components/schemas/AdCampaignPlanRef" }
+        subscription:
+          oneOf:
+            - $ref: "#/components/schemas/AdCampaignSubscription"
+            - type: "null"
+        deliveryState: { $ref: "#/components/schemas/AdDeliveryState" }
+
+    AdCampaignResponse:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: "#/components/schemas/AdCampaign" }
+
+    AdCampaignsResponse:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/AdCampaign" }
+        pagination: { $ref: "#/components/schemas/Pagination" }
+
+    AdCampaignInput:
+      type: object
+      required: [planId, headline, title, backgroundImageUrl, destinationUrl]
+      properties:
+        planId: { type: string }
+        periods: { type: integer, minimum: 1, maximum: 90 }
+        headline: { type: string, maxLength: 80 }
+        title: { type: string, maxLength: 120 }
+        description: { type: string, maxLength: 300 }
+        backgroundImageUrl: { type: string, maxLength: 2048 }
+        altText: { type: string, maxLength: 200 }
+        ctaLabel: { type: string, maxLength: 30 }
+        destinationUrl: { type: string, maxLength: 2048 }
+        requestedStartAt: { type: string }
+
+    AdCampaignUpdate:
+      type: object
+      properties:
+        planId: { type: string }
+        periods: { type: integer, minimum: 1, maximum: 90 }
+        headline: { type: string, maxLength: 80 }
+        title: { type: string, maxLength: 120 }
+        description: { type: ["string", "null"], maxLength: 300 }
+        backgroundImageUrl: { type: string, maxLength: 2048 }
+        altText: { type: ["string", "null"], maxLength: 200 }
+        ctaLabel: { type: ["string", "null"], maxLength: 30 }
+        destinationUrl: { type: string, maxLength: 2048 }
+        requestedStartAt: { type: ["string", "null"] }
+
+    AdCheckoutInput:
+      type: object
+      properties:
+        successUrl: { type: string }
+        cancelUrl: { type: string }
+
+    AdCheckout:
+      type: object
+      required: [checkoutUrl, sessionId, expiresAt, amount, currency]
+      properties:
+        checkoutUrl: { type: string }
+        sessionId: { type: string }
+        expiresAt: { type: string }
+        amount: { type: string }
+        currency: { type: string }
+
+    AdCheckoutResponse:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: "#/components/schemas/AdCheckout" }
+
+    AdSubscriptionUpdate:
+      type: object
+      required: [cancelAtPeriodEnd]
+      properties:
+        cancelAtPeriodEnd: { type: boolean }
+
+    AdStatsBreakdownRow:
+      type: object
+      required: [key, impressions, clicks, ctr]
+      properties:
+        key: { type: ["string", "null"] }
+        impressions: { type: integer }
+        clicks: { type: integer }
+        ctr: { type: number }
+
+    AdStatsDailyRow:
+      type: object
+      required: [date, impressions, clicks, ctr]
+      properties:
+        date: { type: string }
+        impressions: { type: integer }
+        clicks: { type: integer }
+        ctr: { type: number }
+
+    AdStatsTotals:
+      type: object
+      required: [impressions, clicks, ctr, uniqueImpressions, uniqueClicks, filteredBotEvents]
+      properties:
+        impressions: { type: integer }
+        clicks: { type: integer }
+        ctr: { type: number }
+        uniqueImpressions: { type: integer }
+        uniqueClicks: { type: integer }
+        filteredBotEvents: { type: integer }
+
+    AdStatsRange:
+      type: object
+      required: [from, to]
+      properties:
+        from: { type: string }
+        to: { type: string }
+
+    AdLifetimeStats:
+      type: object
+      required: [impressions, clicks, ctr, uniqueImpressions, uniqueClicks, spend, effectiveCpm, effectiveCpc]
+      properties:
+        impressions: { type: integer }
+        clicks: { type: integer }
+        ctr: { type: number }
+        uniqueImpressions: { type: integer }
+        uniqueClicks: { type: integer }
+        spend: { type: string }
+        effectiveCpm: { type: ["string", "null"] }
+        effectiveCpc: { type: ["string", "null"] }
+
+    AdCampaignStats:
+      type: object
+      required: [range, totals, daily, byCountry, byDevice, bySourcePage, lifetime]
+      properties:
+        range: { $ref: "#/components/schemas/AdStatsRange" }
+        totals: { $ref: "#/components/schemas/AdStatsTotals" }
+        daily:
+          type: array
+          items: { $ref: "#/components/schemas/AdStatsDailyRow" }
+        byCountry:
+          type: array
+          items: { $ref: "#/components/schemas/AdStatsBreakdownRow" }
+        byDevice:
+          type: array
+          items: { $ref: "#/components/schemas/AdStatsBreakdownRow" }
+        bySourcePage:
+          type: array
+          items: { $ref: "#/components/schemas/AdStatsBreakdownRow" }
+        lifetime: { $ref: "#/components/schemas/AdLifetimeStats" }
+
+    AdCampaignStatsResponse:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: "#/components/schemas/AdCampaignStats" }
+
+    AdPaymentCampaignRef:
+      type: object
+      required: [id, headline]
+      properties:
+        id: { type: string }
+        headline: { type: string }
+        placement:
+          type: object
+          required: [key]
+          properties:
+            key: { type: string }
+
+    AdPayment:
+      type: object
+      required: [id, campaignId, status, billingReason, periods, amount, amountRefunded, currency, paidAt, refundedAt, periodStart, periodEnd, failureReason, createdAt]
+      properties:
+        id: { type: string }
+        campaignId: { type: string }
+        status: { $ref: "#/components/schemas/AdPaymentStatus" }
+        billingReason: { type: string }
+        periods: { type: integer }
+        amount: { type: string }
+        amountRefunded: { type: string }
+        currency: { type: string }
+        paidAt: { type: ["string", "null"] }
+        refundedAt: { type: ["string", "null"] }
+        periodStart: { type: ["string", "null"] }
+        periodEnd: { type: ["string", "null"] }
+        failureReason: { type: ["string", "null"] }
+        createdAt: { type: string }
+        campaign: { $ref: "#/components/schemas/AdPaymentCampaignRef" }
+
+    AdPaymentsResponse:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/AdPayment" }
+        pagination: { $ref: "#/components/schemas/Pagination" }
+
+    AdBillingPortalInput:
+      type: object
+      properties:
+        returnUrl: { type: string }
+
+    AdBillingPortalResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: object
+          required: [url]
+          properties:
+            url: { type: string }
+
+    # --- Admin ---------------------------------------------------------------
+
+    AdUserRef:
+      type: object
+      required: [id, username, email]
+      properties:
+        id: { type: string }
+        username: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+
+    AdAdvertiser:
+      type: object
+      required: [id, username, name, email, companyName]
+      properties:
+        id: { type: string }
+        username: { type: ["string", "null"] }
+        name: { type: ["string", "null"] }
+        email: { type: ["string", "null"] }
+        companyName: { type: ["string", "null"] }
+
+    AdSubscriptionRow:
+      type: object
+      required: [id, campaignId, userId, stripeSubscriptionId, stripeCustomerId, stripePriceId, status, currentPeriodStart, currentPeriodEnd, cancelAtPeriodEnd, isCollectionPaused, canceledAt, endedAt, livemode, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        campaignId: { type: string }
+        userId: { type: string }
+        stripeSubscriptionId: { type: string }
+        stripeCustomerId: { type: string }
+        stripePriceId: { type: ["string", "null"] }
+        status: { $ref: "#/components/schemas/AdSubscriptionStatus" }
+        currentPeriodStart: { type: ["string", "null"] }
+        currentPeriodEnd: { type: ["string", "null"] }
+        cancelAtPeriodEnd: { type: boolean }
+        isCollectionPaused: { type: boolean }
+        canceledAt: { type: ["string", "null"] }
+        endedAt: { type: ["string", "null"] }
+        livemode: { type: boolean }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+
+    AdminAdPayment:
+      allOf:
+        - $ref: "#/components/schemas/AdPayment"
+        - type: object
+          required: [stripeCheckoutSessionId, stripePaymentIntentId, stripeInvoiceId, stripeSubscriptionId, livemode]
+          properties:
+            stripeCheckoutSessionId: { type: ["string", "null"] }
+            stripePaymentIntentId: { type: ["string", "null"] }
+            stripeInvoiceId: { type: ["string", "null"] }
+            stripeSubscriptionId: { type: ["string", "null"] }
+            livemode: { type: boolean }
+            metadata: {}
+            user: { $ref: "#/components/schemas/AdUserRef" }
+
+    AdminAdPaymentsResponse:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAdPayment" }
+        pagination: { $ref: "#/components/schemas/Pagination" }
+
+    AdminAdCampaign:
+      allOf:
+        - $ref: "#/components/schemas/AdCampaign"
+        - type: object
+          required: [adminNotes, reviewedById, advertiser, reviewedBy]
+          properties:
+            adminNotes: { type: ["string", "null"] }
+            reviewedById: { type: ["string", "null"] }
+            metadata: {}
+            advertiser: { $ref: "#/components/schemas/AdAdvertiser" }
+            # The full row, including Stripe ids (the advertiser view has a subset).
+            subscription:
+              oneOf:
+                - $ref: "#/components/schemas/AdSubscriptionRow"
+                - type: "null"
+            reviewedBy:
+              oneOf:
+                - type: object
+                  required: [id, username]
+                  properties:
+                    id: { type: string }
+                    username: { type: ["string", "null"] }
+                - type: "null"
+
+    AdminAdCampaignsResponse:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAdCampaign" }
+        pagination: { $ref: "#/components/schemas/Pagination" }
+
+    AdminAdCampaignDetail:
+      allOf:
+        - $ref: "#/components/schemas/AdminAdCampaign"
+        - type: object
+          properties:
+            payments:
+              type: array
+              items: { $ref: "#/components/schemas/AdminAdPayment" }
+
+    AdminAdCampaignDetailResponse:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: "#/components/schemas/AdminAdCampaignDetail" }
+
+    AdminAdStatusUpdate:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [ACTIVE, PAUSED, REJECTED, CANCELLED]
+        rejectionReason: { type: string, maxLength: 1000 }
+        creditPausedTime: { type: boolean }
+        adminNotes: { type: string, maxLength: 2000 }
+
+    AdminAdReportPlacementRow:
+      type: object
+      required: [placement, impressions, clicks, ctr]
+      properties:
+        placement: { type: string }
+        impressions: { type: integer }
+        clicks: { type: integer }
+        ctr: { type: number }
+
+    AdminAdReportCampaignRow:
+      type: object
+      required: [campaignId, headline, status, placement, advertiser, impressions, clicks, ctr]
+      properties:
+        campaignId: { type: string }
+        headline: { type: string }
+        status: { $ref: "#/components/schemas/AdCampaignStatus" }
+        placement: { type: string }
+        advertiser: { type: ["string", "null"] }
+        impressions: { type: integer }
+        clicks: { type: integer }
+        ctr: { type: number }
+
+    AdminAdRevenueRow:
+      type: object
+      required: [currency, payments, gross, refunded, net]
+      properties:
+        placement: { type: string }
+        currency: { type: string }
+        payments: { type: integer }
+        gross: { type: string }
+        refunded: { type: string }
+        net: { type: string }
+
+    AdminAdReport:
+      type: object
+      required: [range, placement, totals, daily, byPlacement, byCampaign, byCountry, byDevice, byReferrer, revenue, revenueByPlacement, campaignsByStatus]
+      properties:
+        range: { $ref: "#/components/schemas/AdStatsRange" }
+        placement: { type: ["string", "null"] }
+        totals:
+          oneOf:
+            - $ref: "#/components/schemas/AdStatsTotals"
+            - type: "null"
+        daily:
+          type: array
+          items: { $ref: "#/components/schemas/AdStatsDailyRow" }
+        byPlacement:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAdReportPlacementRow" }
+        byCampaign:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAdReportCampaignRow" }
+        byCountry:
+          type: array
+          items: { $ref: "#/components/schemas/AdStatsBreakdownRow" }
+        byDevice:
+          type: array
+          items: { $ref: "#/components/schemas/AdStatsBreakdownRow" }
+        byReferrer:
+          type: array
+          items: { $ref: "#/components/schemas/AdStatsBreakdownRow" }
+        revenue:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAdRevenueRow" }
+        revenueByPlacement:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAdRevenueRow" }
+        campaignsByStatus:
+          type: array
+          items:
+            type: object
+            required: [status, count]
+            properties:
+              status: { $ref: "#/components/schemas/AdCampaignStatus" }
+              count: { type: integer }
+
+    AdminAdReportResponse:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: "#/components/schemas/AdminAdReport" }
+
+    AdminAdSubscription:
+      allOf:
+        - $ref: "#/components/schemas/AdSubscriptionRow"
+        - type: object
+          required: [campaign, user]
+          properties:
+            campaign:
+              type: object
+              required: [id, headline, status, endsAt]
+              properties:
+                id: { type: string }
+                headline: { type: string }
+                status: { $ref: "#/components/schemas/AdCampaignStatus" }
+                endsAt: { type: ["string", "null"] }
+            user: { $ref: "#/components/schemas/AdUserRef" }
+
+    AdminAdSubscriptionsResponse:
+      type: object
+      required: [data, pagination]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAdSubscription" }
+        pagination: { $ref: "#/components/schemas/Pagination" }
+
+    AdminAdPlan:
+      type: object
+      required: [id, placementId, name, slug, description, billingType, durationUnit, durationCount, amount, compareAtAmount, currency, stripePriceId, isActive, sortOrder, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        placementId: { type: string }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: ["string", "null"] }
+        billingType: { $ref: "#/components/schemas/AdBillingType" }
+        durationUnit: { $ref: "#/components/schemas/AdDurationUnit" }
+        durationCount: { type: integer }
+        amount: { type: string }
+        compareAtAmount: { type: ["string", "null"] }
+        currency: { type: string }
+        stripePriceId: { type: ["string", "null"] }
+        isActive: { type: boolean }
+        sortOrder: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+        placement:
+          type: object
+          required: [key, name]
+          properties:
+            key: { type: string }
+            name: { type: string }
+
+    AdminAdPlanResponse:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: "#/components/schemas/AdminAdPlan" }
+
+    AdminAdPlansResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAdPlan" }
+
+    AdminAdPlacement:
+      type: object
+      required: [id, key, name, description, pageType, recommendedWidth, recommendedHeight, maxActiveAds, isActive, sortOrder, createdAt, updatedAt]
+      properties:
+        id: { type: string }
+        key: { type: string }
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        pageType: { type: string }
+        recommendedWidth: { type: ["integer", "null"] }
+        recommendedHeight: { type: ["integer", "null"] }
+        maxActiveAds: { type: ["integer", "null"] }
+        isActive: { type: boolean }
+        sortOrder: { type: integer }
+        createdAt: { type: string }
+        updatedAt: { type: string }
+        plans:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAdPlan" }
+
+    AdminAdPlacementResponse:
+      type: object
+      required: [data]
+      properties:
+        data: { $ref: "#/components/schemas/AdminAdPlacement" }
+
+    AdminAdPlacementsResponse:
+      type: object
+      required: [data]
+      properties:
+        data:
+          type: array
+          items: { $ref: "#/components/schemas/AdminAdPlacement" }
+
+    AdPlacementInput:
+      type: object
+      required: [key, name, pageType]
+      properties:
+        key: { type: string }
+        name: { type: string }
+        description: { type: string }
+        pageType: { type: string }
+        recommendedWidth: { type: integer }
+        recommendedHeight: { type: integer }
+        maxActiveAds: { type: ["integer", "null"] }
+        isActive: { type: boolean }
+        sortOrder: { type: integer }
+
+    AdPlacementUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        pageType: { type: string }
+        recommendedWidth: { type: ["integer", "null"] }
+        recommendedHeight: { type: ["integer", "null"] }
+        maxActiveAds: { type: ["integer", "null"] }
+        isActive: { type: boolean }
+        sortOrder: { type: integer }
+
+    AdPlanInput:
+      type: object
+      required: [placementId, name, slug, billingType, durationUnit, amount]
+      properties:
+        placementId: { type: string }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string }
+        billingType: { $ref: "#/components/schemas/AdBillingType" }
+        durationUnit: { $ref: "#/components/schemas/AdDurationUnit" }
+        durationCount: { type: integer, minimum: 1, maximum: 12 }
+        amount: { type: string }
+        compareAtAmount: { type: string }
+        currency:
+          type: string
+          enum: [USD, CAD, EUR, GBP, INR]
+        isActive: { type: boolean }
+        sortOrder: { type: integer }
+
+    AdPlanUpdate:
+      type: object
+      properties:
+        name: { type: string }
+        description: { type: ["string", "null"] }
+        amount: { type: string }
+        compareAtAmount: { type: ["string", "null"] }
+        stripePriceId: { type: ["string", "null"] }
+        isActive: { type: boolean }
+        sortOrder: { type: integer }

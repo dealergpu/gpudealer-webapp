@@ -34,6 +34,7 @@ export async function Footer() {
         { href: "/sell", label: f.sellYourHardware },
         { href: "/request", label: f.requestHardware },
         { href: "/dashboard", label: f.manageListings },
+        { href: "/advertise", label: f.advertise },
       ],
     },
     {
@@ -42,6 +43,7 @@ export async function Footer() {
         { href: "/sign-in", label: f.signIn },
         { href: "/sign-up", label: f.createAccount },
         { href: "/dashboard", label: f.dashboard },
+        { href: "/advertise/campaigns", label: f.yourAds },
       ],
     },
   ];

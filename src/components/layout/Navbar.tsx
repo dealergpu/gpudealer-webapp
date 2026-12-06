@@ -6,8 +6,9 @@ import { useI18n } from "@/i18n/client";
 import { fmt } from "@/i18n/format";
 import { LanguageSwitcher } from "@/components/layout/LanguageSwitcher";
 import { AnimatePresence, motion } from "framer-motion";
-import { Bookmark, ChevronDown, KeyRound, LayoutDashboard, LogOut, Menu, Pencil, UserRound, X } from "lucide-react";
+import { Bookmark, ChevronDown, KeyRound, LayoutDashboard, LogOut, Megaphone, Menu, Pencil, ShieldCheck, UserRound, X } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
+import { isAdminEmail } from "@/lib/site";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
@@ -32,6 +33,8 @@ export function Navbar() {
     { href: "/compute", label: t.nav.compareCompute },
   ];
   const { user, signOut } = useAuth();
+  // UI only — the API enforces admin access on its own.
+  const isAdmin = isAdminEmail(user?.email);
   const navRef = useRef<HTMLDivElement>(null);
   const [scrolled, setScrolled] = useState(false);
   const [onDark, setOnDark] = useState(false);
@@ -179,10 +182,22 @@ export function Navbar() {
                       </Link>
                     </DropdownMenuItem>
                     <DropdownMenuItem asChild>
+                      <Link href="/advertise/campaigns">
+                        <Megaphone className="mr-2 h-4 w-4" /> {t.nav.yourAds}
+                      </Link>
+                    </DropdownMenuItem>
+                    <DropdownMenuItem asChild>
                       <Link href="/account/api-keys">
                         <KeyRound className="mr-2 h-4 w-4" /> {t.nav.apiKeys}
                       </Link>
                     </DropdownMenuItem>
+                    {isAdmin && (
+                      <DropdownMenuItem asChild>
+                        <Link href="/admin">
+                          <ShieldCheck className="mr-2 h-4 w-4" /> {t.nav.admin}
+                        </Link>
+                      </DropdownMenuItem>
+                    )}
                     <DropdownMenuSeparator />
                     <DropdownMenuItem onSelect={handleSignOut}>
                       <LogOut className="mr-2 h-4 w-4" /> {t.nav.logOut}
@@ -229,7 +244,9 @@ export function Navbar() {
                         { href: "/dashboard", label: t.nav.dashboard },
                         { href: "/saved", label: t.nav.savedListings },
                         { href: "/account/profile", label: t.nav.editProfile },
+                        { href: "/advertise/campaigns", label: t.nav.yourAds },
                         { href: "/account/api-keys", label: t.nav.apiKeys },
+                        ...(isAdmin ? [{ href: "/admin", label: t.nav.admin }] : []),
                       ]
                     : [{ href: "/sign-in", label: t.nav.signIn }]),
                 ].map((link) => (

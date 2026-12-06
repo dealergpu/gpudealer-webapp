@@ -22,6 +22,41 @@ import type {
 } from "@tanstack/react-query";
 
 import type {
+  AdBillingPortalInput,
+  AdBillingPortalResponse,
+  AdCampaignInput,
+  AdCampaignResponse,
+  AdCampaignStatsResponse,
+  AdCampaignSubscriptionResponse,
+  AdCampaignUpdate,
+  AdCampaignsResponse,
+  AdCheckoutInput,
+  AdCheckoutResponse,
+  AdImpressionsInput,
+  AdImpressionsResponse,
+  AdPaymentsResponse,
+  AdPlacementInput,
+  AdPlacementUpdate,
+  AdPlacementsResponse,
+  AdPlanInput,
+  AdPlanUpdate,
+  AdSubscriptionUpdate,
+  AdminAdCampaignDetailResponse,
+  AdminAdCampaignsResponse,
+  AdminAdPaymentsResponse,
+  AdminAdPlacementResponse,
+  AdminAdPlacementsResponse,
+  AdminAdPlanResponse,
+  AdminAdPlansResponse,
+  AdminAdReportResponse,
+  AdminAdStatusUpdate,
+  AdminAdSubscriptionsResponse,
+  AdminGetAdCampaignStatsParams,
+  AdminGetAdCampaignsParams,
+  AdminGetAdPaymentsParams,
+  AdminGetAdPlansParams,
+  AdminGetAdReportParams,
+  AdminGetAdSubscriptionsParams,
   ApiErrorResponse,
   ApiKeyInput,
   ApiKeyWithSecretResponse,
@@ -40,6 +75,7 @@ import type {
   ContactMessageInput,
   ContactMessageResponse,
   DashboardStats,
+  GetAdsParams,
   GetApiKeysParams,
   GetComputeModelsParams,
   GetComputeOfferingsParams,
@@ -49,6 +85,9 @@ import type {
   GetListingCommentRepliesParams,
   GetListingCommentsParams,
   GetListingsParams,
+  GetMyAdCampaignStatsParams,
+  GetMyAdCampaignsParams,
+  GetMyAdPaymentsParams,
   GetPublicProfileParams,
   GetRequestsParams,
   GetSavedListingsParams,
@@ -78,6 +117,7 @@ import type {
   PublicProfileResponse,
   SavedListingResponse,
   SavedListingsResponse,
+  ServedAdsResponse,
   UploadListingImagesBodyOne,
   UploadListingImagesBodyTwo,
   UserProfileResponse,
@@ -6058,4 +6098,3742 @@ export const useCreateComputeRequest = <
     getCreateComputeRequestMutationOptions(options),
     queryClient,
   );
+};
+
+export const getGetAdPlacementsUrl = () => {
+  return `/api/v1/ads/placements`;
+};
+
+/**
+ * @summary Active ad placements with their active plans and availability (public)
+ */
+export const getAdPlacements = async (
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdPlacementsResponse> => {
+  return customFetch<AdPlacementsResponse>(getGetAdPlacementsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetAdPlacementsQueryKey = () => {
+  return [`/api/v1/ads/placements`] as const;
+};
+
+export const getGetAdPlacementsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAdPlacements>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<Awaited<ReturnType<typeof getAdPlacements>>, TError, TData>
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAdPlacementsQueryKey();
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAdPlacements>>> = ({
+    signal,
+  }) => getAdPlacements({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAdPlacements>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetAdPlacementsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getAdPlacements>>
+>;
+export type GetAdPlacementsQueryError = ErrorType<unknown>;
+
+export function useGetAdPlacements<
+  TData = Awaited<ReturnType<typeof getAdPlacements>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdPlacements>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdPlacements>>,
+          TError,
+          Awaited<ReturnType<typeof getAdPlacements>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetAdPlacements<
+  TData = Awaited<ReturnType<typeof getAdPlacements>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdPlacements>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAdPlacements>>,
+          TError,
+          Awaited<ReturnType<typeof getAdPlacements>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetAdPlacements<
+  TData = Awaited<ReturnType<typeof getAdPlacements>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdPlacements>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary Active ad placements with their active plans and availability (public)
+ */
+
+export function useGetAdPlacements<
+  TData = Awaited<ReturnType<typeof getAdPlacements>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getAdPlacements>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetAdPlacementsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getGetAdsUrl = (params: GetAdsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ads?${stringifiedParams}`
+    : `/api/v1/ads`;
+};
+
+/**
+ * An unknown or inactive placement returns `{ placement: null, ads: [] }`. Empty `ads` means show the "Advertise here" banner.
+ * @summary Ads to render in a slot now, random order (public, no-store)
+ */
+export const getAds = async (
+  params: GetAdsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<ServedAdsResponse> => {
+  return customFetch<ServedAdsResponse>(getGetAdsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetAdsQueryKey = (params?: GetAdsParams) => {
+  return [`/api/v1/ads`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetAdsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getAds>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params: GetAdsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAds>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetAdsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getAds>>> = ({
+    signal,
+  }) => getAds(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getAds>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetAdsQueryResult = NonNullable<Awaited<ReturnType<typeof getAds>>>;
+export type GetAdsQueryError = ErrorType<ApiErrorResponse>;
+
+export function useGetAds<
+  TData = Awaited<ReturnType<typeof getAds>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params: GetAdsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAds>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAds>>,
+          TError,
+          Awaited<ReturnType<typeof getAds>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetAds<
+  TData = Awaited<ReturnType<typeof getAds>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params: GetAdsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAds>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getAds>>,
+          TError,
+          Awaited<ReturnType<typeof getAds>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetAds<
+  TData = Awaited<ReturnType<typeof getAds>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params: GetAdsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAds>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary Ads to render in a slot now, random order (public, no-store)
+ */
+
+export function useGetAds<
+  TData = Awaited<ReturnType<typeof getAds>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params: GetAdsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof getAds>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetAdsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getRecordAdImpressionsUrl = () => {
+  return `/api/v1/ads/impressions`;
+};
+
+/**
+ * @summary Report viewable impressions (public; usually sent with navigator.sendBeacon as text/plain)
+ */
+export const recordAdImpressions = async (
+  adImpressionsInput: AdImpressionsInput,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdImpressionsResponse> => {
+  return customFetch<AdImpressionsResponse>(getRecordAdImpressionsUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adImpressionsInput),
+  });
+};
+
+export const getRecordAdImpressionsMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof recordAdImpressions>>,
+    TError,
+    { data: BodyType<AdImpressionsInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof recordAdImpressions>>,
+  TError,
+  { data: BodyType<AdImpressionsInput> },
+  TContext
+> => {
+  const mutationKey = ["recordAdImpressions"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof recordAdImpressions>>,
+    { data: BodyType<AdImpressionsInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return recordAdImpressions(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RecordAdImpressionsMutationResult = NonNullable<
+  Awaited<ReturnType<typeof recordAdImpressions>>
+>;
+export type RecordAdImpressionsMutationBody = BodyType<AdImpressionsInput>;
+export type RecordAdImpressionsMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Report viewable impressions (public; usually sent with navigator.sendBeacon as text/plain)
+ */
+export const useRecordAdImpressions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof recordAdImpressions>>,
+      TError,
+      { data: BodyType<AdImpressionsInput> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof recordAdImpressions>>,
+  TError,
+  { data: BodyType<AdImpressionsInput> },
+  TContext
+> => {
+  return useMutation(
+    getRecordAdImpressionsMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getGetMyAdCampaignsUrl = (params?: GetMyAdCampaignsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ads/campaigns?${stringifiedParams}`
+    : `/api/v1/ads/campaigns`;
+};
+
+/**
+ * @summary The signed-in user's ad campaigns, newest first
+ */
+export const getMyAdCampaigns = async (
+  params?: GetMyAdCampaignsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdCampaignsResponse> => {
+  return customFetch<AdCampaignsResponse>(getGetMyAdCampaignsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMyAdCampaignsQueryKey = (
+  params?: GetMyAdCampaignsParams,
+) => {
+  return [`/api/v1/ads/campaigns`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetMyAdCampaignsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyAdCampaigns>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params?: GetMyAdCampaignsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaigns>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetMyAdCampaignsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getMyAdCampaigns>>
+  > = ({ signal }) => getMyAdCampaigns(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyAdCampaigns>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetMyAdCampaignsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyAdCampaigns>>
+>;
+export type GetMyAdCampaignsQueryError = ErrorType<ApiErrorResponse>;
+
+export function useGetMyAdCampaigns<
+  TData = Awaited<ReturnType<typeof getMyAdCampaigns>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params: undefined | GetMyAdCampaignsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaigns>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyAdCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof getMyAdCampaigns>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetMyAdCampaigns<
+  TData = Awaited<ReturnType<typeof getMyAdCampaigns>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params?: GetMyAdCampaignsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaigns>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyAdCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof getMyAdCampaigns>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetMyAdCampaigns<
+  TData = Awaited<ReturnType<typeof getMyAdCampaigns>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params?: GetMyAdCampaignsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaigns>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary The signed-in user's ad campaigns, newest first
+ */
+
+export function useGetMyAdCampaigns<
+  TData = Awaited<ReturnType<typeof getMyAdCampaigns>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params?: GetMyAdCampaignsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaigns>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetMyAdCampaignsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCreateAdCampaignUrl = () => {
+  return `/api/v1/ads/campaigns`;
+};
+
+/**
+ * @summary Create an ad campaign (starts as DRAFT)
+ */
+export const createAdCampaign = async (
+  adCampaignInput: AdCampaignInput,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdCampaignResponse> => {
+  return customFetch<AdCampaignResponse>(getCreateAdCampaignUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adCampaignInput),
+  });
+};
+
+export const getCreateAdCampaignMutationOptions = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdCampaign>>,
+    TError,
+    { data: BodyType<AdCampaignInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdCampaign>>,
+  TError,
+  { data: BodyType<AdCampaignInput> },
+  TContext
+> => {
+  const mutationKey = ["createAdCampaign"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdCampaign>>,
+    { data: BodyType<AdCampaignInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAdCampaign(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdCampaignMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdCampaign>>
+>;
+export type CreateAdCampaignMutationBody = BodyType<AdCampaignInput>;
+export type CreateAdCampaignMutationError = ErrorType<ApiErrorResponse>;
+
+/**
+ * @summary Create an ad campaign (starts as DRAFT)
+ */
+export const useCreateAdCampaign = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createAdCampaign>>,
+      TError,
+      { data: BodyType<AdCampaignInput> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createAdCampaign>>,
+  TError,
+  { data: BodyType<AdCampaignInput> },
+  TContext
+> => {
+  return useMutation(getCreateAdCampaignMutationOptions(options), queryClient);
+};
+
+export const getGetMyAdCampaignUrl = (id: string) => {
+  return `/api/v1/ads/campaigns/${id}`;
+};
+
+/**
+ * @summary One of the signed-in user's campaigns
+ */
+export const getMyAdCampaign = async (
+  id: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdCampaignResponse> => {
+  return customFetch<AdCampaignResponse>(getGetMyAdCampaignUrl(id), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMyAdCampaignQueryKey = (id: string) => {
+  return [`/api/v1/ads/campaigns/${id}`] as const;
+};
+
+export const getGetMyAdCampaignQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyAdCampaign>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaign>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyAdCampaignQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyAdCampaign>>> = ({
+    signal,
+  }) => getMyAdCampaign(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyAdCampaign>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetMyAdCampaignQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyAdCampaign>>
+>;
+export type GetMyAdCampaignQueryError = ErrorType<ApiErrorResponse>;
+
+export function useGetMyAdCampaign<
+  TData = Awaited<ReturnType<typeof getMyAdCampaign>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaign>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyAdCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof getMyAdCampaign>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetMyAdCampaign<
+  TData = Awaited<ReturnType<typeof getMyAdCampaign>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaign>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyAdCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof getMyAdCampaign>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetMyAdCampaign<
+  TData = Awaited<ReturnType<typeof getMyAdCampaign>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaign>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary One of the signed-in user's campaigns
+ */
+
+export function useGetMyAdCampaign<
+  TData = Awaited<ReturnType<typeof getMyAdCampaign>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaign>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetMyAdCampaignQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getUpdateAdCampaignUrl = (id: string) => {
+  return `/api/v1/ads/campaigns/${id}`;
+};
+
+/**
+ * @summary Update a campaign (creative changes on ACTIVE/PAUSED/REJECTED send it back to review)
+ */
+export const updateAdCampaign = async (
+  id: string,
+  adCampaignUpdate: AdCampaignUpdate,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdCampaignResponse> => {
+  return customFetch<AdCampaignResponse>(getUpdateAdCampaignUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adCampaignUpdate),
+  });
+};
+
+export const getUpdateAdCampaignMutationOptions = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdCampaign>>,
+    TError,
+    { id: string; data: BodyType<AdCampaignUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdCampaign>>,
+  TError,
+  { id: string; data: BodyType<AdCampaignUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateAdCampaign"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdCampaign>>,
+    { id: string; data: BodyType<AdCampaignUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateAdCampaign(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdCampaignMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdCampaign>>
+>;
+export type UpdateAdCampaignMutationBody = BodyType<AdCampaignUpdate>;
+export type UpdateAdCampaignMutationError = ErrorType<ApiErrorResponse>;
+
+/**
+ * @summary Update a campaign (creative changes on ACTIVE/PAUSED/REJECTED send it back to review)
+ */
+export const useUpdateAdCampaign = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateAdCampaign>>,
+      TError,
+      { id: string; data: BodyType<AdCampaignUpdate> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdCampaign>>,
+  TError,
+  { id: string; data: BodyType<AdCampaignUpdate> },
+  TContext
+> => {
+  return useMutation(getUpdateAdCampaignMutationOptions(options), queryClient);
+};
+
+export const getCancelAdCampaignUrl = (id: string) => {
+  return `/api/v1/ads/campaigns/${id}/cancel`;
+};
+
+/**
+ * @summary Cancel an unpaid campaign (DRAFT / PENDING_PAYMENT)
+ */
+export const cancelAdCampaign = async (
+  id: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdCampaignResponse> => {
+  return customFetch<AdCampaignResponse>(getCancelAdCampaignUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getCancelAdCampaignMutationOptions = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof cancelAdCampaign>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof cancelAdCampaign>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["cancelAdCampaign"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof cancelAdCampaign>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return cancelAdCampaign(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CancelAdCampaignMutationResult = NonNullable<
+  Awaited<ReturnType<typeof cancelAdCampaign>>
+>;
+
+export type CancelAdCampaignMutationError = ErrorType<ApiErrorResponse>;
+
+/**
+ * @summary Cancel an unpaid campaign (DRAFT / PENDING_PAYMENT)
+ */
+export const useCancelAdCampaign = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof cancelAdCampaign>>,
+      TError,
+      { id: string },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof cancelAdCampaign>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getCancelAdCampaignMutationOptions(options), queryClient);
+};
+
+export const getPauseAdCampaignUrl = (id: string) => {
+  return `/api/v1/ads/campaigns/${id}/pause`;
+};
+
+/**
+ * @summary Pause an active campaign (session only)
+ */
+export const pauseAdCampaign = async (
+  id: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdCampaignResponse> => {
+  return customFetch<AdCampaignResponse>(getPauseAdCampaignUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getPauseAdCampaignMutationOptions = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof pauseAdCampaign>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof pauseAdCampaign>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["pauseAdCampaign"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof pauseAdCampaign>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return pauseAdCampaign(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type PauseAdCampaignMutationResult = NonNullable<
+  Awaited<ReturnType<typeof pauseAdCampaign>>
+>;
+
+export type PauseAdCampaignMutationError = ErrorType<ApiErrorResponse>;
+
+/**
+ * @summary Pause an active campaign (session only)
+ */
+export const usePauseAdCampaign = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof pauseAdCampaign>>,
+      TError,
+      { id: string },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof pauseAdCampaign>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getPauseAdCampaignMutationOptions(options), queryClient);
+};
+
+export const getResumeAdCampaignUrl = (id: string) => {
+  return `/api/v1/ads/campaigns/${id}/resume`;
+};
+
+/**
+ * @summary Resume a campaign the advertiser paused (session only)
+ */
+export const resumeAdCampaign = async (
+  id: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdCampaignResponse> => {
+  return customFetch<AdCampaignResponse>(getResumeAdCampaignUrl(id), {
+    ...options,
+    method: "POST",
+  });
+};
+
+export const getResumeAdCampaignMutationOptions = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof resumeAdCampaign>>,
+    TError,
+    { id: string },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof resumeAdCampaign>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  const mutationKey = ["resumeAdCampaign"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof resumeAdCampaign>>,
+    { id: string }
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return resumeAdCampaign(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ResumeAdCampaignMutationResult = NonNullable<
+  Awaited<ReturnType<typeof resumeAdCampaign>>
+>;
+
+export type ResumeAdCampaignMutationError = ErrorType<ApiErrorResponse>;
+
+/**
+ * @summary Resume a campaign the advertiser paused (session only)
+ */
+export const useResumeAdCampaign = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof resumeAdCampaign>>,
+      TError,
+      { id: string },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof resumeAdCampaign>>,
+  TError,
+  { id: string },
+  TContext
+> => {
+  return useMutation(getResumeAdCampaignMutationOptions(options), queryClient);
+};
+
+export const getGetMyAdCampaignStatsUrl = (
+  id: string,
+  params?: GetMyAdCampaignStatsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ads/campaigns/${id}/stats?${stringifiedParams}`
+    : `/api/v1/ads/campaigns/${id}/stats`;
+};
+
+/**
+ * @summary Campaign stats (default last 30 days, max 366)
+ */
+export const getMyAdCampaignStats = async (
+  id: string,
+  params?: GetMyAdCampaignStatsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdCampaignStatsResponse> => {
+  return customFetch<AdCampaignStatsResponse>(
+    getGetMyAdCampaignStatsUrl(id, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetMyAdCampaignStatsQueryKey = (
+  id: string,
+  params?: GetMyAdCampaignStatsParams,
+) => {
+  return [
+    `/api/v1/ads/campaigns/${id}/stats`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetMyAdCampaignStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  params?: GetMyAdCampaignStatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetMyAdCampaignStatsQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getMyAdCampaignStats>>
+  > = ({ signal }) =>
+    getMyAdCampaignStats(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetMyAdCampaignStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyAdCampaignStats>>
+>;
+export type GetMyAdCampaignStatsQueryError = ErrorType<ApiErrorResponse>;
+
+export function useGetMyAdCampaignStats<
+  TData = Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  params: undefined | GetMyAdCampaignStatsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+          TError,
+          Awaited<ReturnType<typeof getMyAdCampaignStats>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetMyAdCampaignStats<
+  TData = Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  params?: GetMyAdCampaignStatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+          TError,
+          Awaited<ReturnType<typeof getMyAdCampaignStats>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetMyAdCampaignStats<
+  TData = Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  params?: GetMyAdCampaignStatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary Campaign stats (default last 30 days, max 366)
+ */
+
+export function useGetMyAdCampaignStats<
+  TData = Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  params?: GetMyAdCampaignStatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdCampaignStats>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetMyAdCampaignStatsQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCreateAdCheckoutUrl = (id: string) => {
+  return `/api/v1/ads/campaigns/${id}/checkout`;
+};
+
+/**
+ * @summary Start a Stripe Checkout for a DRAFT / PENDING_PAYMENT campaign (session only)
+ */
+export const createAdCheckout = async (
+  id: string,
+  adCheckoutInput: AdCheckoutInput,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdCheckoutResponse> => {
+  return customFetch<AdCheckoutResponse>(getCreateAdCheckoutUrl(id), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adCheckoutInput),
+  });
+};
+
+export const getCreateAdCheckoutMutationOptions = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdCheckout>>,
+    TError,
+    { id: string; data: BodyType<AdCheckoutInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdCheckout>>,
+  TError,
+  { id: string; data: BodyType<AdCheckoutInput> },
+  TContext
+> => {
+  const mutationKey = ["createAdCheckout"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdCheckout>>,
+    { id: string; data: BodyType<AdCheckoutInput> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return createAdCheckout(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdCheckoutMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdCheckout>>
+>;
+export type CreateAdCheckoutMutationBody = BodyType<AdCheckoutInput>;
+export type CreateAdCheckoutMutationError = ErrorType<ApiErrorResponse>;
+
+/**
+ * @summary Start a Stripe Checkout for a DRAFT / PENDING_PAYMENT campaign (session only)
+ */
+export const useCreateAdCheckout = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createAdCheckout>>,
+      TError,
+      { id: string; data: BodyType<AdCheckoutInput> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createAdCheckout>>,
+  TError,
+  { id: string; data: BodyType<AdCheckoutInput> },
+  TContext
+> => {
+  return useMutation(getCreateAdCheckoutMutationOptions(options), queryClient);
+};
+
+export const getUpdateAdCampaignSubscriptionUrl = (id: string) => {
+  return `/api/v1/ads/campaigns/${id}/subscription`;
+};
+
+/**
+ * @summary Turn auto-renew off/on (session only)
+ */
+export const updateAdCampaignSubscription = async (
+  id: string,
+  adSubscriptionUpdate: AdSubscriptionUpdate,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdCampaignSubscriptionResponse> => {
+  return customFetch<AdCampaignSubscriptionResponse>(
+    getUpdateAdCampaignSubscriptionUrl(id),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(adSubscriptionUpdate),
+    },
+  );
+};
+
+export const getUpdateAdCampaignSubscriptionMutationOptions = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof updateAdCampaignSubscription>>,
+    TError,
+    { id: string; data: BodyType<AdSubscriptionUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof updateAdCampaignSubscription>>,
+  TError,
+  { id: string; data: BodyType<AdSubscriptionUpdate> },
+  TContext
+> => {
+  const mutationKey = ["updateAdCampaignSubscription"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof updateAdCampaignSubscription>>,
+    { id: string; data: BodyType<AdSubscriptionUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return updateAdCampaignSubscription(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type UpdateAdCampaignSubscriptionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof updateAdCampaignSubscription>>
+>;
+export type UpdateAdCampaignSubscriptionMutationBody =
+  BodyType<AdSubscriptionUpdate>;
+export type UpdateAdCampaignSubscriptionMutationError =
+  ErrorType<ApiErrorResponse>;
+
+/**
+ * @summary Turn auto-renew off/on (session only)
+ */
+export const useUpdateAdCampaignSubscription = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof updateAdCampaignSubscription>>,
+      TError,
+      { id: string; data: BodyType<AdSubscriptionUpdate> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof updateAdCampaignSubscription>>,
+  TError,
+  { id: string; data: BodyType<AdSubscriptionUpdate> },
+  TContext
+> => {
+  return useMutation(
+    getUpdateAdCampaignSubscriptionMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getGetMyAdPaymentsUrl = (params?: GetMyAdPaymentsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/ads/payments?${stringifiedParams}`
+    : `/api/v1/ads/payments`;
+};
+
+/**
+ * @summary The signed-in user's ad payments, newest first
+ */
+export const getMyAdPayments = async (
+  params?: GetMyAdPaymentsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdPaymentsResponse> => {
+  return customFetch<AdPaymentsResponse>(getGetMyAdPaymentsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getGetMyAdPaymentsQueryKey = (params?: GetMyAdPaymentsParams) => {
+  return [`/api/v1/ads/payments`, ...(params ? [params] : [])] as const;
+};
+
+export const getGetMyAdPaymentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof getMyAdPayments>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetMyAdPaymentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdPayments>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getGetMyAdPaymentsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getMyAdPayments>>> = ({
+    signal,
+  }) => getMyAdPayments(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getMyAdPayments>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type GetMyAdPaymentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getMyAdPayments>>
+>;
+export type GetMyAdPaymentsQueryError = ErrorType<unknown>;
+
+export function useGetMyAdPayments<
+  TData = Awaited<ReturnType<typeof getMyAdPayments>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | GetMyAdPaymentsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdPayments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyAdPayments>>,
+          TError,
+          Awaited<ReturnType<typeof getMyAdPayments>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetMyAdPayments<
+  TData = Awaited<ReturnType<typeof getMyAdPayments>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetMyAdPaymentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdPayments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof getMyAdPayments>>,
+          TError,
+          Awaited<ReturnType<typeof getMyAdPayments>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useGetMyAdPayments<
+  TData = Awaited<ReturnType<typeof getMyAdPayments>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetMyAdPaymentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdPayments>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary The signed-in user's ad payments, newest first
+ */
+
+export function useGetMyAdPayments<
+  TData = Awaited<ReturnType<typeof getMyAdPayments>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: GetMyAdPaymentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof getMyAdPayments>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getGetMyAdPaymentsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getCreateAdBillingPortalUrl = () => {
+  return `/api/v1/ads/billing-portal`;
+};
+
+/**
+ * @summary Open a Stripe billing portal session (session only)
+ */
+export const createAdBillingPortal = async (
+  adBillingPortalInput: AdBillingPortalInput,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdBillingPortalResponse> => {
+  return customFetch<AdBillingPortalResponse>(getCreateAdBillingPortalUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adBillingPortalInput),
+  });
+};
+
+export const getCreateAdBillingPortalMutationOptions = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAdBillingPortal>>,
+    TError,
+    { data: BodyType<AdBillingPortalInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAdBillingPortal>>,
+  TError,
+  { data: BodyType<AdBillingPortalInput> },
+  TContext
+> => {
+  const mutationKey = ["createAdBillingPortal"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAdBillingPortal>>,
+    { data: BodyType<AdBillingPortalInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAdBillingPortal(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAdBillingPortalMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAdBillingPortal>>
+>;
+export type CreateAdBillingPortalMutationBody = BodyType<AdBillingPortalInput>;
+export type CreateAdBillingPortalMutationError = ErrorType<ApiErrorResponse>;
+
+/**
+ * @summary Open a Stripe billing portal session (session only)
+ */
+export const useCreateAdBillingPortal = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createAdBillingPortal>>,
+      TError,
+      { data: BodyType<AdBillingPortalInput> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createAdBillingPortal>>,
+  TError,
+  { data: BodyType<AdBillingPortalInput> },
+  TContext
+> => {
+  return useMutation(
+    getCreateAdBillingPortalMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getAdminGetAdCampaignsUrl = (
+  params?: AdminGetAdCampaignsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/admin/ads/campaigns?${stringifiedParams}`
+    : `/api/v1/admin/ads/campaigns`;
+};
+
+/**
+ * @summary All campaigns (PENDING_REVIEW sorts oldest submission first)
+ */
+export const adminGetAdCampaigns = async (
+  params?: AdminGetAdCampaignsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdminAdCampaignsResponse> => {
+  return customFetch<AdminAdCampaignsResponse>(
+    getAdminGetAdCampaignsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getAdminGetAdCampaignsQueryKey = (
+  params?: AdminGetAdCampaignsParams,
+) => {
+  return [`/api/v1/admin/ads/campaigns`, ...(params ? [params] : [])] as const;
+};
+
+export const getAdminGetAdCampaignsQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params?: AdminGetAdCampaignsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAdminGetAdCampaignsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminGetAdCampaigns>>
+  > = ({ signal }) =>
+    adminGetAdCampaigns(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AdminGetAdCampaignsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminGetAdCampaigns>>
+>;
+export type AdminGetAdCampaignsQueryError = ErrorType<ApiErrorResponse>;
+
+export function useAdminGetAdCampaigns<
+  TData = Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params: undefined | AdminGetAdCampaignsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdCampaigns>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdCampaigns<
+  TData = Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params?: AdminGetAdCampaignsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdCampaigns>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdCampaigns<
+  TData = Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params?: AdminGetAdCampaignsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary All campaigns (PENDING_REVIEW sorts oldest submission first)
+ */
+
+export function useAdminGetAdCampaigns<
+  TData = Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  params?: AdminGetAdCampaignsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaigns>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getAdminGetAdCampaignsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAdminGetAdCampaignUrl = (id: string) => {
+  return `/api/v1/admin/ads/campaigns/${id}`;
+};
+
+/**
+ * @summary Campaign with advertiser, subscription and recent payments
+ */
+export const adminGetAdCampaign = async (
+  id: string,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdminAdCampaignDetailResponse> => {
+  return customFetch<AdminAdCampaignDetailResponse>(
+    getAdminGetAdCampaignUrl(id),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getAdminGetAdCampaignQueryKey = (id: string) => {
+  return [`/api/v1/admin/ads/campaigns/${id}`] as const;
+};
+
+export const getAdminGetAdCampaignQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminGetAdCampaign>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaign>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAdminGetAdCampaignQueryKey(id);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminGetAdCampaign>>
+  > = ({ signal }) => adminGetAdCampaign(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetAdCampaign>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AdminGetAdCampaignQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminGetAdCampaign>>
+>;
+export type AdminGetAdCampaignQueryError = ErrorType<ApiErrorResponse>;
+
+export function useAdminGetAdCampaign<
+  TData = Awaited<ReturnType<typeof adminGetAdCampaign>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaign>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdCampaign>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdCampaign<
+  TData = Awaited<ReturnType<typeof adminGetAdCampaign>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaign>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdCampaign>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdCampaign>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdCampaign<
+  TData = Awaited<ReturnType<typeof adminGetAdCampaign>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaign>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary Campaign with advertiser, subscription and recent payments
+ */
+
+export function useAdminGetAdCampaign<
+  TData = Awaited<ReturnType<typeof adminGetAdCampaign>>,
+  TError = ErrorType<ApiErrorResponse>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaign>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getAdminGetAdCampaignQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAdminUpdateAdCampaignStatusUrl = (id: string) => {
+  return `/api/v1/admin/ads/campaigns/${id}/status`;
+};
+
+/**
+ * @summary Approve, reject, pause, resume or cancel a campaign
+ */
+export const adminUpdateAdCampaignStatus = async (
+  id: string,
+  adminAdStatusUpdate: AdminAdStatusUpdate,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdminAdCampaignDetailResponse> => {
+  return customFetch<AdminAdCampaignDetailResponse>(
+    getAdminUpdateAdCampaignStatusUrl(id),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(adminAdStatusUpdate),
+    },
+  );
+};
+
+export const getAdminUpdateAdCampaignStatusMutationOptions = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateAdCampaignStatus>>,
+    TError,
+    { id: string; data: BodyType<AdminAdStatusUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminUpdateAdCampaignStatus>>,
+  TError,
+  { id: string; data: BodyType<AdminAdStatusUpdate> },
+  TContext
+> => {
+  const mutationKey = ["adminUpdateAdCampaignStatus"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminUpdateAdCampaignStatus>>,
+    { id: string; data: BodyType<AdminAdStatusUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return adminUpdateAdCampaignStatus(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminUpdateAdCampaignStatusMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminUpdateAdCampaignStatus>>
+>;
+export type AdminUpdateAdCampaignStatusMutationBody =
+  BodyType<AdminAdStatusUpdate>;
+export type AdminUpdateAdCampaignStatusMutationError =
+  ErrorType<ApiErrorResponse>;
+
+/**
+ * @summary Approve, reject, pause, resume or cancel a campaign
+ */
+export const useAdminUpdateAdCampaignStatus = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof adminUpdateAdCampaignStatus>>,
+      TError,
+      { id: string; data: BodyType<AdminAdStatusUpdate> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof adminUpdateAdCampaignStatus>>,
+  TError,
+  { id: string; data: BodyType<AdminAdStatusUpdate> },
+  TContext
+> => {
+  return useMutation(
+    getAdminUpdateAdCampaignStatusMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getAdminGetAdCampaignStatsUrl = (
+  id: string,
+  params?: AdminGetAdCampaignStatsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/admin/ads/campaigns/${id}/stats?${stringifiedParams}`
+    : `/api/v1/admin/ads/campaigns/${id}/stats`;
+};
+
+/**
+ * @summary Campaign stats
+ */
+export const adminGetAdCampaignStats = async (
+  id: string,
+  params?: AdminGetAdCampaignStatsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdCampaignStatsResponse> => {
+  return customFetch<AdCampaignStatsResponse>(
+    getAdminGetAdCampaignStatsUrl(id, params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getAdminGetAdCampaignStatsQueryKey = (
+  id: string,
+  params?: AdminGetAdCampaignStatsParams,
+) => {
+  return [
+    `/api/v1/admin/ads/campaigns/${id}/stats`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getAdminGetAdCampaignStatsQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  params?: AdminGetAdCampaignStatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAdminGetAdCampaignStatsQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminGetAdCampaignStats>>
+  > = ({ signal }) =>
+    adminGetAdCampaignStats(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AdminGetAdCampaignStatsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminGetAdCampaignStats>>
+>;
+export type AdminGetAdCampaignStatsQueryError = ErrorType<unknown>;
+
+export function useAdminGetAdCampaignStats<
+  TData = Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  params: undefined | AdminGetAdCampaignStatsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdCampaignStats>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdCampaignStats<
+  TData = Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  params?: AdminGetAdCampaignStatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdCampaignStats>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdCampaignStats<
+  TData = Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  params?: AdminGetAdCampaignStatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary Campaign stats
+ */
+
+export function useAdminGetAdCampaignStats<
+  TData = Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+  TError = ErrorType<unknown>,
+>(
+  id: string,
+  params?: AdminGetAdCampaignStatsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdCampaignStats>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getAdminGetAdCampaignStatsQueryOptions(
+    id,
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAdminGetAdReportUrl = (params?: AdminGetAdReportParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/admin/ads/reports?${stringifiedParams}`
+    : `/api/v1/admin/ads/reports`;
+};
+
+/**
+ * @summary Site-wide ad report
+ */
+export const adminGetAdReport = async (
+  params?: AdminGetAdReportParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdminAdReportResponse> => {
+  return customFetch<AdminAdReportResponse>(getAdminGetAdReportUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getAdminGetAdReportQueryKey = (
+  params?: AdminGetAdReportParams,
+) => {
+  return [`/api/v1/admin/ads/reports`, ...(params ? [params] : [])] as const;
+};
+
+export const getAdminGetAdReportQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminGetAdReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdReportParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdReport>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAdminGetAdReportQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminGetAdReport>>
+  > = ({ signal }) => adminGetAdReport(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetAdReport>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AdminGetAdReportQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminGetAdReport>>
+>;
+export type AdminGetAdReportQueryError = ErrorType<unknown>;
+
+export function useAdminGetAdReport<
+  TData = Awaited<ReturnType<typeof adminGetAdReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | AdminGetAdReportParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdReport>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdReport>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdReport>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdReport<
+  TData = Awaited<ReturnType<typeof adminGetAdReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdReportParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdReport>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdReport>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdReport>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdReport<
+  TData = Awaited<ReturnType<typeof adminGetAdReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdReportParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdReport>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary Site-wide ad report
+ */
+
+export function useAdminGetAdReport<
+  TData = Awaited<ReturnType<typeof adminGetAdReport>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdReportParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdReport>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getAdminGetAdReportQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAdminGetAdPaymentsUrl = (params?: AdminGetAdPaymentsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/admin/ads/payments?${stringifiedParams}`
+    : `/api/v1/admin/ads/payments`;
+};
+
+/**
+ * @summary All ad payments
+ */
+export const adminGetAdPayments = async (
+  params?: AdminGetAdPaymentsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdminAdPaymentsResponse> => {
+  return customFetch<AdminAdPaymentsResponse>(
+    getAdminGetAdPaymentsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getAdminGetAdPaymentsQueryKey = (
+  params?: AdminGetAdPaymentsParams,
+) => {
+  return [`/api/v1/admin/ads/payments`, ...(params ? [params] : [])] as const;
+};
+
+export const getAdminGetAdPaymentsQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminGetAdPayments>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdPaymentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPayments>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAdminGetAdPaymentsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminGetAdPayments>>
+  > = ({ signal }) => adminGetAdPayments(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetAdPayments>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AdminGetAdPaymentsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminGetAdPayments>>
+>;
+export type AdminGetAdPaymentsQueryError = ErrorType<unknown>;
+
+export function useAdminGetAdPayments<
+  TData = Awaited<ReturnType<typeof adminGetAdPayments>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | AdminGetAdPaymentsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPayments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdPayments>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdPayments>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdPayments<
+  TData = Awaited<ReturnType<typeof adminGetAdPayments>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdPaymentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPayments>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdPayments>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdPayments>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdPayments<
+  TData = Awaited<ReturnType<typeof adminGetAdPayments>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdPaymentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPayments>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary All ad payments
+ */
+
+export function useAdminGetAdPayments<
+  TData = Awaited<ReturnType<typeof adminGetAdPayments>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdPaymentsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPayments>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getAdminGetAdPaymentsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAdminGetAdSubscriptionsUrl = (
+  params?: AdminGetAdSubscriptionsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/admin/ads/subscriptions?${stringifiedParams}`
+    : `/api/v1/admin/ads/subscriptions`;
+};
+
+/**
+ * @summary All ad subscriptions
+ */
+export const adminGetAdSubscriptions = async (
+  params?: AdminGetAdSubscriptionsParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdminAdSubscriptionsResponse> => {
+  return customFetch<AdminAdSubscriptionsResponse>(
+    getAdminGetAdSubscriptionsUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getAdminGetAdSubscriptionsQueryKey = (
+  params?: AdminGetAdSubscriptionsParams,
+) => {
+  return [
+    `/api/v1/admin/ads/subscriptions`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getAdminGetAdSubscriptionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdSubscriptionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getAdminGetAdSubscriptionsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminGetAdSubscriptions>>
+  > = ({ signal }) =>
+    adminGetAdSubscriptions(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AdminGetAdSubscriptionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminGetAdSubscriptions>>
+>;
+export type AdminGetAdSubscriptionsQueryError = ErrorType<unknown>;
+
+export function useAdminGetAdSubscriptions<
+  TData = Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | AdminGetAdSubscriptionsParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdSubscriptions>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdSubscriptions<
+  TData = Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdSubscriptionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdSubscriptions>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdSubscriptions<
+  TData = Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdSubscriptionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary All ad subscriptions
+ */
+
+export function useAdminGetAdSubscriptions<
+  TData = Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdSubscriptionsParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdSubscriptions>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getAdminGetAdSubscriptionsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAdminGetAdPlacementsUrl = () => {
+  return `/api/v1/admin/ads/placements`;
+};
+
+/**
+ * @summary All placements with all plans
+ */
+export const adminGetAdPlacements = async (
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdminAdPlacementsResponse> => {
+  return customFetch<AdminAdPlacementsResponse>(getAdminGetAdPlacementsUrl(), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getAdminGetAdPlacementsQueryKey = () => {
+  return [`/api/v1/admin/ads/placements`] as const;
+};
+
+export const getAdminGetAdPlacementsQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminGetAdPlacements>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: Partial<
+    UseQueryOptions<
+      Awaited<ReturnType<typeof adminGetAdPlacements>>,
+      TError,
+      TData
+    >
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAdminGetAdPlacementsQueryKey();
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof adminGetAdPlacements>>
+  > = ({ signal }) => adminGetAdPlacements({ signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetAdPlacements>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AdminGetAdPlacementsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminGetAdPlacements>>
+>;
+export type AdminGetAdPlacementsQueryError = ErrorType<unknown>;
+
+export function useAdminGetAdPlacements<
+  TData = Awaited<ReturnType<typeof adminGetAdPlacements>>,
+  TError = ErrorType<unknown>,
+>(
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPlacements>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdPlacements>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdPlacements>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdPlacements<
+  TData = Awaited<ReturnType<typeof adminGetAdPlacements>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPlacements>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdPlacements>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdPlacements>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdPlacements<
+  TData = Awaited<ReturnType<typeof adminGetAdPlacements>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPlacements>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary All placements with all plans
+ */
+
+export function useAdminGetAdPlacements<
+  TData = Awaited<ReturnType<typeof adminGetAdPlacements>>,
+  TError = ErrorType<unknown>,
+>(
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPlacements>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getAdminGetAdPlacementsQueryOptions(options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAdminCreateAdPlacementUrl = () => {
+  return `/api/v1/admin/ads/placements`;
+};
+
+/**
+ * @summary Create a placement
+ */
+export const adminCreateAdPlacement = async (
+  adPlacementInput: AdPlacementInput,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdminAdPlacementResponse> => {
+  return customFetch<AdminAdPlacementResponse>(getAdminCreateAdPlacementUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adPlacementInput),
+  });
+};
+
+export const getAdminCreateAdPlacementMutationOptions = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminCreateAdPlacement>>,
+    TError,
+    { data: BodyType<AdPlacementInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminCreateAdPlacement>>,
+  TError,
+  { data: BodyType<AdPlacementInput> },
+  TContext
+> => {
+  const mutationKey = ["adminCreateAdPlacement"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminCreateAdPlacement>>,
+    { data: BodyType<AdPlacementInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return adminCreateAdPlacement(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminCreateAdPlacementMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminCreateAdPlacement>>
+>;
+export type AdminCreateAdPlacementMutationBody = BodyType<AdPlacementInput>;
+export type AdminCreateAdPlacementMutationError = ErrorType<ApiErrorResponse>;
+
+/**
+ * @summary Create a placement
+ */
+export const useAdminCreateAdPlacement = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof adminCreateAdPlacement>>,
+      TError,
+      { data: BodyType<AdPlacementInput> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof adminCreateAdPlacement>>,
+  TError,
+  { data: BodyType<AdPlacementInput> },
+  TContext
+> => {
+  return useMutation(
+    getAdminCreateAdPlacementMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getAdminUpdateAdPlacementUrl = (id: string) => {
+  return `/api/v1/admin/ads/placements/${id}`;
+};
+
+/**
+ * @summary Update a placement (key can't change)
+ */
+export const adminUpdateAdPlacement = async (
+  id: string,
+  adPlacementUpdate: AdPlacementUpdate,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdminAdPlacementResponse> => {
+  return customFetch<AdminAdPlacementResponse>(
+    getAdminUpdateAdPlacementUrl(id),
+    {
+      ...options,
+      method: "PATCH",
+      headers: { "Content-Type": "application/json", ...options?.headers },
+      body: JSON.stringify(adPlacementUpdate),
+    },
+  );
+};
+
+export const getAdminUpdateAdPlacementMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateAdPlacement>>,
+    TError,
+    { id: string; data: BodyType<AdPlacementUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminUpdateAdPlacement>>,
+  TError,
+  { id: string; data: BodyType<AdPlacementUpdate> },
+  TContext
+> => {
+  const mutationKey = ["adminUpdateAdPlacement"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminUpdateAdPlacement>>,
+    { id: string; data: BodyType<AdPlacementUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return adminUpdateAdPlacement(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminUpdateAdPlacementMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminUpdateAdPlacement>>
+>;
+export type AdminUpdateAdPlacementMutationBody = BodyType<AdPlacementUpdate>;
+export type AdminUpdateAdPlacementMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a placement (key can't change)
+ */
+export const useAdminUpdateAdPlacement = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof adminUpdateAdPlacement>>,
+      TError,
+      { id: string; data: BodyType<AdPlacementUpdate> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof adminUpdateAdPlacement>>,
+  TError,
+  { id: string; data: BodyType<AdPlacementUpdate> },
+  TContext
+> => {
+  return useMutation(
+    getAdminUpdateAdPlacementMutationOptions(options),
+    queryClient,
+  );
+};
+
+export const getAdminGetAdPlansUrl = (params?: AdminGetAdPlansParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/v1/admin/ads/plans?${stringifiedParams}`
+    : `/api/v1/admin/ads/plans`;
+};
+
+/**
+ * @summary All plans
+ */
+export const adminGetAdPlans = async (
+  params?: AdminGetAdPlansParams,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdminAdPlansResponse> => {
+  return customFetch<AdminAdPlansResponse>(getAdminGetAdPlansUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getAdminGetAdPlansQueryKey = (params?: AdminGetAdPlansParams) => {
+  return [`/api/v1/admin/ads/plans`, ...(params ? [params] : [])] as const;
+};
+
+export const getAdminGetAdPlansQueryOptions = <
+  TData = Awaited<ReturnType<typeof adminGetAdPlans>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdPlansParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPlans>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getAdminGetAdPlansQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof adminGetAdPlans>>> = ({
+    signal,
+  }) => adminGetAdPlans(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof adminGetAdPlans>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type AdminGetAdPlansQueryResult = NonNullable<
+  Awaited<ReturnType<typeof adminGetAdPlans>>
+>;
+export type AdminGetAdPlansQueryError = ErrorType<unknown>;
+
+export function useAdminGetAdPlans<
+  TData = Awaited<ReturnType<typeof adminGetAdPlans>>,
+  TError = ErrorType<unknown>,
+>(
+  params: undefined | AdminGetAdPlansParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPlans>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdPlans>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdPlans>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdPlans<
+  TData = Awaited<ReturnType<typeof adminGetAdPlans>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdPlansParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPlans>>,
+        TError,
+        TData
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof adminGetAdPlans>>,
+          TError,
+          Awaited<ReturnType<typeof adminGetAdPlans>>
+        >,
+        "initialData"
+      >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+export function useAdminGetAdPlans<
+  TData = Awaited<ReturnType<typeof adminGetAdPlans>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdPlansParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPlans>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+};
+/**
+ * @summary All plans
+ */
+
+export function useAdminGetAdPlans<
+  TData = Awaited<ReturnType<typeof adminGetAdPlans>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: AdminGetAdPlansParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<
+        Awaited<ReturnType<typeof adminGetAdPlans>>,
+        TError,
+        TData
+      >
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & {
+  queryKey: DataTag<QueryKey, TData, TError>;
+} {
+  const queryOptions = getAdminGetAdPlansQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getAdminCreateAdPlanUrl = () => {
+  return `/api/v1/admin/ads/plans`;
+};
+
+/**
+ * @summary Create a plan
+ */
+export const adminCreateAdPlan = async (
+  adPlanInput: AdPlanInput,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdminAdPlanResponse> => {
+  return customFetch<AdminAdPlanResponse>(getAdminCreateAdPlanUrl(), {
+    ...options,
+    method: "POST",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adPlanInput),
+  });
+};
+
+export const getAdminCreateAdPlanMutationOptions = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminCreateAdPlan>>,
+    TError,
+    { data: BodyType<AdPlanInput> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminCreateAdPlan>>,
+  TError,
+  { data: BodyType<AdPlanInput> },
+  TContext
+> => {
+  const mutationKey = ["adminCreateAdPlan"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminCreateAdPlan>>,
+    { data: BodyType<AdPlanInput> }
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return adminCreateAdPlan(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminCreateAdPlanMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminCreateAdPlan>>
+>;
+export type AdminCreateAdPlanMutationBody = BodyType<AdPlanInput>;
+export type AdminCreateAdPlanMutationError = ErrorType<ApiErrorResponse>;
+
+/**
+ * @summary Create a plan
+ */
+export const useAdminCreateAdPlan = <
+  TError = ErrorType<ApiErrorResponse>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof adminCreateAdPlan>>,
+      TError,
+      { data: BodyType<AdPlanInput> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof adminCreateAdPlan>>,
+  TError,
+  { data: BodyType<AdPlanInput> },
+  TContext
+> => {
+  return useMutation(getAdminCreateAdPlanMutationOptions(options), queryClient);
+};
+
+export const getAdminUpdateAdPlanUrl = (id: string) => {
+  return `/api/v1/admin/ads/plans/${id}`;
+};
+
+/**
+ * @summary Update a plan (billing type, duration and currency can't change)
+ */
+export const adminUpdateAdPlan = async (
+  id: string,
+  adPlanUpdate: AdPlanUpdate,
+  options?: Parameters<typeof customFetch>[1],
+): Promise<AdminAdPlanResponse> => {
+  return customFetch<AdminAdPlanResponse>(getAdminUpdateAdPlanUrl(id), {
+    ...options,
+    method: "PATCH",
+    headers: { "Content-Type": "application/json", ...options?.headers },
+    body: JSON.stringify(adPlanUpdate),
+  });
+};
+
+export const getAdminUpdateAdPlanMutationOptions = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof adminUpdateAdPlan>>,
+    TError,
+    { id: string; data: BodyType<AdPlanUpdate> },
+    TContext
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof adminUpdateAdPlan>>,
+  TError,
+  { id: string; data: BodyType<AdPlanUpdate> },
+  TContext
+> => {
+  const mutationKey = ["adminUpdateAdPlan"];
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation &&
+      "mutationKey" in options.mutation &&
+      options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof adminUpdateAdPlan>>,
+    { id: string; data: BodyType<AdPlanUpdate> }
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return adminUpdateAdPlan(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AdminUpdateAdPlanMutationResult = NonNullable<
+  Awaited<ReturnType<typeof adminUpdateAdPlan>>
+>;
+export type AdminUpdateAdPlanMutationBody = BodyType<AdPlanUpdate>;
+export type AdminUpdateAdPlanMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Update a plan (billing type, duration and currency can't change)
+ */
+export const useAdminUpdateAdPlan = <
+  TError = ErrorType<unknown>,
+  TContext = unknown,
+>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof adminUpdateAdPlan>>,
+      TError,
+      { id: string; data: BodyType<AdPlanUpdate> },
+      TContext
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof adminUpdateAdPlan>>,
+  TError,
+  { id: string; data: BodyType<AdPlanUpdate> },
+  TContext
+> => {
+  return useMutation(getAdminUpdateAdPlanMutationOptions(options), queryClient);
 };

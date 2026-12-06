@@ -2,7 +2,7 @@ import { Link } from "@/i18n/navigation";
 import { absoluteUrl, alternatesFor, getI18n, localizedPermanentRedirect, openGraphLocale } from "@/i18n/server";
 import { fmt } from "@/i18n/format";
 import { CnyPrice } from "@/components/CnyPrice";
-import { cache } from "react";
+import { cache, Suspense } from "react";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import {
@@ -25,6 +25,7 @@ import { SaveListingButton } from "@/components/listing/SaveListingButton";
 import { ListingComments } from "@/components/listing/comments/ListingComments";
 import { COMMENTS_PAGE_SIZE } from "@/lib/comments";
 import { ShareListing } from "@/components/listing/ShareListing";
+import { SuggestedGpus, SuggestedGpusSkeleton } from "@/components/ads/SuggestedGpus";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL } from "@/lib/site";
 import { profileDisplayName, profileInitials, profilePath } from "@/lib/profile";
@@ -426,6 +427,13 @@ export default async function ListingDetail({
               </TableBody>
             </Table>
           </div>
+        </div>
+
+        {/* Similar listings + one sponsored card; full width, between specs and comments */}
+        <div className="lg:col-span-3">
+          <Suspense fallback={<SuggestedGpusSkeleton />}>
+            <SuggestedGpus listing={listing} />
+          </Suspense>
         </div>
 
         <div className="lg:col-span-2">

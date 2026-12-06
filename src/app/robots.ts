@@ -3,7 +3,7 @@ import { SITE_URL } from "@/lib/site";
 
 // Private, per-user or auth-only routes — nothing useful to index. Listed
 // for the unprefixed English URLs and the /zh Chinese ones.
-const PRIVATE_PATHS = ["/dashboard", "/account/", "/listing/*/edit", "/sign-in", "/sign-up"];
+const PRIVATE_PATHS = ["/dashboard", "/account/", "/listing/*/edit", "/sign-in", "/sign-up", "/advertise/new", "/advertise/campaigns", "/admin"];
 const DISALLOW = ["/auth/", ...PRIVATE_PATHS, ...PRIVATE_PATHS.map((path) => `/zh${path}`)];
 
 // AI / LLM crawlers, allowed explicitly. Some only honour a group that names

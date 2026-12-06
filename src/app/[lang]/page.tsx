@@ -7,6 +7,8 @@ import { Button } from "@/components/ui/button";
 import { ListingCard, ListingCardSkeleton } from "@/components/ListingCard";
 import { HeroIntro } from "@/components/home/HeroIntro";
 import { ComputeHighlights } from "@/components/home/ComputeHighlights";
+import { AdSlot, AdSlotSkeleton } from "@/components/ads/AdSlot";
+import { PLACEMENT_HOMEPAGE } from "@/lib/ads";
 import { CountUp, Reveal, RevealGroup, RevealItem } from "@/components/motion/Reveal";
 import { SpotlightCard } from "@/components/motion/SpotlightCard";
 import { JsonLd } from "@/components/seo/JsonLd";
@@ -244,6 +246,15 @@ export default async function Home() {
               </div>
             </Reveal>
           )}
+        </div>
+      </section>
+
+      {/* Homepage banner ad — falls back to "Advertise here", never breaks the page */}
+      <section aria-label={t.ads.slotLabel} className="bg-background pb-24 md:pb-32">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8">
+          <Suspense fallback={<AdSlotSkeleton placement={PLACEMENT_HOMEPAGE} />}>
+            <AdSlot placement={PLACEMENT_HOMEPAGE} sourcePage="home" />
+          </Suspense>
         </div>
       </section>
 

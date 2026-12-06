@@ -1134,6 +1134,770 @@ export interface ComputeRequestResponse {
   data: ComputeRequestCreated;
 }
 
+export type AdBillingType = (typeof AdBillingType)[keyof typeof AdBillingType];
+
+export const AdBillingType = {
+  ONE_TIME: "ONE_TIME",
+  SUBSCRIPTION: "SUBSCRIPTION",
+} as const;
+
+export type AdDurationUnit =
+  (typeof AdDurationUnit)[keyof typeof AdDurationUnit];
+
+export const AdDurationUnit = {
+  DAY: "DAY",
+  WEEK: "WEEK",
+  MONTH: "MONTH",
+} as const;
+
+export type AdCampaignStatus =
+  (typeof AdCampaignStatus)[keyof typeof AdCampaignStatus];
+
+export const AdCampaignStatus = {
+  DRAFT: "DRAFT",
+  PENDING_PAYMENT: "PENDING_PAYMENT",
+  PENDING_REVIEW: "PENDING_REVIEW",
+  ACTIVE: "ACTIVE",
+  PAUSED: "PAUSED",
+  REJECTED: "REJECTED",
+  CANCELLED: "CANCELLED",
+} as const;
+
+export type AdDeliveryState =
+  (typeof AdDeliveryState)[keyof typeof AdDeliveryState];
+
+export const AdDeliveryState = {
+  NOT_SERVING: "NOT_SERVING",
+  PAUSED: "PAUSED",
+  SCHEDULED: "SCHEDULED",
+  SERVING: "SERVING",
+  ENDED: "ENDED",
+} as const;
+
+export type AdPauseSource = (typeof AdPauseSource)[keyof typeof AdPauseSource];
+
+export const AdPauseSource = {
+  ADVERTISER: "ADVERTISER",
+  ADMIN: "ADMIN",
+} as const;
+
+export type AdPaymentStatus =
+  (typeof AdPaymentStatus)[keyof typeof AdPaymentStatus];
+
+export const AdPaymentStatus = {
+  PENDING: "PENDING",
+  SUCCEEDED: "SUCCEEDED",
+  FAILED: "FAILED",
+  EXPIRED: "EXPIRED",
+  REFUNDED: "REFUNDED",
+  PARTIALLY_REFUNDED: "PARTIALLY_REFUNDED",
+} as const;
+
+export type AdSubscriptionStatus =
+  (typeof AdSubscriptionStatus)[keyof typeof AdSubscriptionStatus];
+
+export const AdSubscriptionStatus = {
+  INCOMPLETE: "INCOMPLETE",
+  INCOMPLETE_EXPIRED: "INCOMPLETE_EXPIRED",
+  TRIALING: "TRIALING",
+  ACTIVE: "ACTIVE",
+  PAST_DUE: "PAST_DUE",
+  CANCELED: "CANCELED",
+  UNPAID: "UNPAID",
+  PAUSED: "PAUSED",
+} as const;
+
+export interface AdPlan {
+  id: string;
+  name: string;
+  slug: string;
+  /** @nullable */
+  description: string | null;
+  billingType: AdBillingType;
+  durationUnit: AdDurationUnit;
+  durationCount: number;
+  amount: string;
+  /** @nullable */
+  compareAtAmount: string | null;
+  currency: string;
+}
+
+export interface AdPlacement {
+  id: string;
+  key: string;
+  name: string;
+  /** @nullable */
+  description: string | null;
+  pageType: string;
+  /** @nullable */
+  recommendedWidth: number | null;
+  /** @nullable */
+  recommendedHeight: number | null;
+  plans: AdPlan[];
+  /** @nullable */
+  maxActiveAds: number | null;
+  /** @nullable */
+  availableSlots: number | null;
+  isAvailable: boolean;
+}
+
+export interface AdPlacementsResponse {
+  data: AdPlacement[];
+}
+
+export interface ServedAdPlacement {
+  key: string;
+  name: string;
+  pageType: string;
+  /** @nullable */
+  recommendedWidth: number | null;
+  /** @nullable */
+  recommendedHeight: number | null;
+  /** @nullable */
+  maxActiveAds: number | null;
+  /** @nullable */
+  availableSlots: number | null;
+  isAvailable: boolean;
+}
+
+export interface ServedAd {
+  id: string;
+  headline: string;
+  title: string;
+  /** @nullable */
+  description: string | null;
+  backgroundImageUrl: string;
+  /** @nullable */
+  altText: string | null;
+  /** @nullable */
+  ctaLabel: string | null;
+  sponsored: boolean;
+  displayDomain: string;
+  clickUrl: string;
+}
+
+export interface ServedAds {
+  placement: ServedAdPlacement | null;
+  ads: ServedAd[];
+}
+
+export interface ServedAdsResponse {
+  data: ServedAds;
+}
+
+export interface AdImpressionsInput {
+  placement: string;
+  /**
+   * @minItems 1
+   * @maxItems 10
+   */
+  campaignIds: string[];
+  sourcePage?: string;
+  listingId?: string;
+}
+
+export type AdImpressionsResponseData = {
+  recorded: number;
+};
+
+export interface AdImpressionsResponse {
+  data: AdImpressionsResponseData;
+}
+
+export interface AdCampaignSubscription {
+  status: AdSubscriptionStatus;
+  /** @nullable */
+  currentPeriodStart: string | null;
+  /** @nullable */
+  currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+  isCollectionPaused: boolean;
+  /** @nullable */
+  canceledAt: string | null;
+}
+
+export interface AdCampaignSubscriptionResponse {
+  data: AdCampaignSubscription;
+}
+
+export interface AdCampaignPlacementRef {
+  id: string;
+  key: string;
+  name: string;
+  pageType: string;
+}
+
+export interface AdCampaignPlanRef {
+  id: string;
+  name: string;
+  slug: string;
+  isActive: boolean;
+}
+
+export interface AdCampaign {
+  id: string;
+  advertiserId: string;
+  placementId: string;
+  planId: string;
+  status: AdCampaignStatus;
+  headline: string;
+  title: string;
+  /** @nullable */
+  description: string | null;
+  backgroundImageUrl: string;
+  /** @nullable */
+  altText: string | null;
+  /** @nullable */
+  ctaLabel: string | null;
+  destinationUrl: string;
+  billingType: AdBillingType;
+  durationUnit: AdDurationUnit;
+  durationCount: number;
+  periods: number;
+  unitAmount: string;
+  totalAmount: string;
+  currency: string;
+  purchasedPeriods: number;
+  /** @nullable */
+  paidAt: string | null;
+  /** @nullable */
+  requestedStartAt: string | null;
+  /** @nullable */
+  startsAt: string | null;
+  /** @nullable */
+  endsAt: string | null;
+  /** @nullable */
+  submittedAt: string | null;
+  /** @nullable */
+  reviewedAt: string | null;
+  /** @nullable */
+  rejectionReason: string | null;
+  /** @nullable */
+  cancelledAt: string | null;
+  /** @nullable */
+  pausedAt: string | null;
+  pauseSource: AdPauseSource | null;
+  pausedSecondsTotal: number;
+  createdAt: string;
+  updatedAt: string;
+  placement: AdCampaignPlacementRef;
+  plan: AdCampaignPlanRef;
+  subscription: AdCampaignSubscription | null;
+  deliveryState: AdDeliveryState;
+}
+
+export interface AdCampaignResponse {
+  data: AdCampaign;
+}
+
+export interface AdCampaignsResponse {
+  data: AdCampaign[];
+  pagination: Pagination;
+}
+
+export interface AdCampaignInput {
+  planId: string;
+  /**
+   * @minimum 1
+   * @maximum 90
+   */
+  periods?: number;
+  /** @maxLength 80 */
+  headline: string;
+  /** @maxLength 120 */
+  title: string;
+  /** @maxLength 300 */
+  description?: string;
+  /** @maxLength 2048 */
+  backgroundImageUrl: string;
+  /** @maxLength 200 */
+  altText?: string;
+  /** @maxLength 30 */
+  ctaLabel?: string;
+  /** @maxLength 2048 */
+  destinationUrl: string;
+  requestedStartAt?: string;
+}
+
+export interface AdCampaignUpdate {
+  planId?: string;
+  /**
+   * @minimum 1
+   * @maximum 90
+   */
+  periods?: number;
+  /** @maxLength 80 */
+  headline?: string;
+  /** @maxLength 120 */
+  title?: string;
+  /**
+   * @maxLength 300
+   * @nullable
+   */
+  description?: string | null;
+  /** @maxLength 2048 */
+  backgroundImageUrl?: string;
+  /**
+   * @maxLength 200
+   * @nullable
+   */
+  altText?: string | null;
+  /**
+   * @maxLength 30
+   * @nullable
+   */
+  ctaLabel?: string | null;
+  /** @maxLength 2048 */
+  destinationUrl?: string;
+  /** @nullable */
+  requestedStartAt?: string | null;
+}
+
+export interface AdCheckoutInput {
+  successUrl?: string;
+  cancelUrl?: string;
+}
+
+export interface AdCheckout {
+  checkoutUrl: string;
+  sessionId: string;
+  expiresAt: string;
+  amount: string;
+  currency: string;
+}
+
+export interface AdCheckoutResponse {
+  data: AdCheckout;
+}
+
+export interface AdSubscriptionUpdate {
+  cancelAtPeriodEnd: boolean;
+}
+
+export interface AdStatsBreakdownRow {
+  /** @nullable */
+  key: string | null;
+  impressions: number;
+  clicks: number;
+  ctr: number;
+}
+
+export interface AdStatsDailyRow {
+  date: string;
+  impressions: number;
+  clicks: number;
+  ctr: number;
+}
+
+export interface AdStatsTotals {
+  impressions: number;
+  clicks: number;
+  ctr: number;
+  uniqueImpressions: number;
+  uniqueClicks: number;
+  filteredBotEvents: number;
+}
+
+export interface AdStatsRange {
+  from: string;
+  to: string;
+}
+
+export interface AdLifetimeStats {
+  impressions: number;
+  clicks: number;
+  ctr: number;
+  uniqueImpressions: number;
+  uniqueClicks: number;
+  spend: string;
+  /** @nullable */
+  effectiveCpm: string | null;
+  /** @nullable */
+  effectiveCpc: string | null;
+}
+
+export interface AdCampaignStats {
+  range: AdStatsRange;
+  totals: AdStatsTotals;
+  daily: AdStatsDailyRow[];
+  byCountry: AdStatsBreakdownRow[];
+  byDevice: AdStatsBreakdownRow[];
+  bySourcePage: AdStatsBreakdownRow[];
+  lifetime: AdLifetimeStats;
+}
+
+export interface AdCampaignStatsResponse {
+  data: AdCampaignStats;
+}
+
+export type AdPaymentCampaignRefPlacement = {
+  key: string;
+};
+
+export interface AdPaymentCampaignRef {
+  id: string;
+  headline: string;
+  placement?: AdPaymentCampaignRefPlacement;
+}
+
+export interface AdPayment {
+  id: string;
+  campaignId: string;
+  status: AdPaymentStatus;
+  billingReason: string;
+  periods: number;
+  amount: string;
+  amountRefunded: string;
+  currency: string;
+  /** @nullable */
+  paidAt: string | null;
+  /** @nullable */
+  refundedAt: string | null;
+  /** @nullable */
+  periodStart: string | null;
+  /** @nullable */
+  periodEnd: string | null;
+  /** @nullable */
+  failureReason: string | null;
+  createdAt: string;
+  campaign?: AdPaymentCampaignRef;
+}
+
+export interface AdPaymentsResponse {
+  data: AdPayment[];
+  pagination: Pagination;
+}
+
+export interface AdBillingPortalInput {
+  returnUrl?: string;
+}
+
+export type AdBillingPortalResponseData = {
+  url: string;
+};
+
+export interface AdBillingPortalResponse {
+  data: AdBillingPortalResponseData;
+}
+
+export interface AdUserRef {
+  id: string;
+  /** @nullable */
+  username: string | null;
+  /** @nullable */
+  email: string | null;
+}
+
+export interface AdAdvertiser {
+  id: string;
+  /** @nullable */
+  username: string | null;
+  /** @nullable */
+  name: string | null;
+  /** @nullable */
+  email: string | null;
+  /** @nullable */
+  companyName: string | null;
+}
+
+export interface AdSubscriptionRow {
+  id: string;
+  campaignId: string;
+  userId: string;
+  stripeSubscriptionId: string;
+  stripeCustomerId: string;
+  /** @nullable */
+  stripePriceId: string | null;
+  status: AdSubscriptionStatus;
+  /** @nullable */
+  currentPeriodStart: string | null;
+  /** @nullable */
+  currentPeriodEnd: string | null;
+  cancelAtPeriodEnd: boolean;
+  isCollectionPaused: boolean;
+  /** @nullable */
+  canceledAt: string | null;
+  /** @nullable */
+  endedAt: string | null;
+  livemode: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export type AdminAdPayment = AdPayment & {
+  /** @nullable */
+  stripeCheckoutSessionId: string | null;
+  /** @nullable */
+  stripePaymentIntentId: string | null;
+  /** @nullable */
+  stripeInvoiceId: string | null;
+  /** @nullable */
+  stripeSubscriptionId: string | null;
+  livemode: boolean;
+  metadata?: unknown;
+  user?: AdUserRef;
+};
+
+export interface AdminAdPaymentsResponse {
+  data: AdminAdPayment[];
+  pagination: Pagination;
+}
+
+export type AdminAdCampaignReviewedBy = {
+  id: string;
+  /** @nullable */
+  username: string | null;
+} | null;
+
+export type AdminAdCampaign = AdCampaign & {
+  /** @nullable */
+  adminNotes: string | null;
+  /** @nullable */
+  reviewedById: string | null;
+  metadata?: unknown;
+  advertiser: AdAdvertiser;
+  subscription?: AdSubscriptionRow | null;
+  reviewedBy: AdminAdCampaignReviewedBy;
+};
+
+export interface AdminAdCampaignsResponse {
+  data: AdminAdCampaign[];
+  pagination: Pagination;
+}
+
+export type AdminAdCampaignDetail = AdminAdCampaign & {
+  payments?: AdminAdPayment[];
+};
+
+export interface AdminAdCampaignDetailResponse {
+  data: AdminAdCampaignDetail;
+}
+
+export type AdminAdStatusUpdateStatus =
+  (typeof AdminAdStatusUpdateStatus)[keyof typeof AdminAdStatusUpdateStatus];
+
+export const AdminAdStatusUpdateStatus = {
+  ACTIVE: "ACTIVE",
+  PAUSED: "PAUSED",
+  REJECTED: "REJECTED",
+  CANCELLED: "CANCELLED",
+} as const;
+
+export interface AdminAdStatusUpdate {
+  status: AdminAdStatusUpdateStatus;
+  /** @maxLength 1000 */
+  rejectionReason?: string;
+  creditPausedTime?: boolean;
+  /** @maxLength 2000 */
+  adminNotes?: string;
+}
+
+export interface AdminAdReportPlacementRow {
+  placement: string;
+  impressions: number;
+  clicks: number;
+  ctr: number;
+}
+
+export interface AdminAdReportCampaignRow {
+  campaignId: string;
+  headline: string;
+  status: AdCampaignStatus;
+  placement: string;
+  /** @nullable */
+  advertiser: string | null;
+  impressions: number;
+  clicks: number;
+  ctr: number;
+}
+
+export interface AdminAdRevenueRow {
+  placement?: string;
+  currency: string;
+  payments: number;
+  gross: string;
+  refunded: string;
+  net: string;
+}
+
+export type AdminAdReportCampaignsByStatusItem = {
+  status: AdCampaignStatus;
+  count: number;
+};
+
+export interface AdminAdReport {
+  range: AdStatsRange;
+  /** @nullable */
+  placement: string | null;
+  totals: AdStatsTotals | null;
+  daily: AdStatsDailyRow[];
+  byPlacement: AdminAdReportPlacementRow[];
+  byCampaign: AdminAdReportCampaignRow[];
+  byCountry: AdStatsBreakdownRow[];
+  byDevice: AdStatsBreakdownRow[];
+  byReferrer: AdStatsBreakdownRow[];
+  revenue: AdminAdRevenueRow[];
+  revenueByPlacement: AdminAdRevenueRow[];
+  campaignsByStatus: AdminAdReportCampaignsByStatusItem[];
+}
+
+export interface AdminAdReportResponse {
+  data: AdminAdReport;
+}
+
+export type AdminAdSubscriptionCampaign = {
+  id: string;
+  headline: string;
+  status: AdCampaignStatus;
+  /** @nullable */
+  endsAt: string | null;
+};
+
+export type AdminAdSubscription = AdSubscriptionRow & {
+  campaign: AdminAdSubscriptionCampaign;
+  user: AdUserRef;
+};
+
+export interface AdminAdSubscriptionsResponse {
+  data: AdminAdSubscription[];
+  pagination: Pagination;
+}
+
+export type AdminAdPlanPlacement = {
+  key: string;
+  name: string;
+};
+
+export interface AdminAdPlan {
+  id: string;
+  placementId: string;
+  name: string;
+  slug: string;
+  /** @nullable */
+  description: string | null;
+  billingType: AdBillingType;
+  durationUnit: AdDurationUnit;
+  durationCount: number;
+  amount: string;
+  /** @nullable */
+  compareAtAmount: string | null;
+  currency: string;
+  /** @nullable */
+  stripePriceId: string | null;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+  placement?: AdminAdPlanPlacement;
+}
+
+export interface AdminAdPlanResponse {
+  data: AdminAdPlan;
+}
+
+export interface AdminAdPlansResponse {
+  data: AdminAdPlan[];
+}
+
+export interface AdminAdPlacement {
+  id: string;
+  key: string;
+  name: string;
+  /** @nullable */
+  description: string | null;
+  pageType: string;
+  /** @nullable */
+  recommendedWidth: number | null;
+  /** @nullable */
+  recommendedHeight: number | null;
+  /** @nullable */
+  maxActiveAds: number | null;
+  isActive: boolean;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+  plans?: AdminAdPlan[];
+}
+
+export interface AdminAdPlacementResponse {
+  data: AdminAdPlacement;
+}
+
+export interface AdminAdPlacementsResponse {
+  data: AdminAdPlacement[];
+}
+
+export interface AdPlacementInput {
+  key: string;
+  name: string;
+  description?: string;
+  pageType: string;
+  recommendedWidth?: number;
+  recommendedHeight?: number;
+  /** @nullable */
+  maxActiveAds?: number | null;
+  isActive?: boolean;
+  sortOrder?: number;
+}
+
+export interface AdPlacementUpdate {
+  name?: string;
+  /** @nullable */
+  description?: string | null;
+  pageType?: string;
+  /** @nullable */
+  recommendedWidth?: number | null;
+  /** @nullable */
+  recommendedHeight?: number | null;
+  /** @nullable */
+  maxActiveAds?: number | null;
+  isActive?: boolean;
+  sortOrder?: number;
+}
+
+export type AdPlanInputCurrency =
+  (typeof AdPlanInputCurrency)[keyof typeof AdPlanInputCurrency];
+
+export const AdPlanInputCurrency = {
+  USD: "USD",
+  CAD: "CAD",
+  EUR: "EUR",
+  GBP: "GBP",
+  INR: "INR",
+} as const;
+
+export interface AdPlanInput {
+  placementId: string;
+  name: string;
+  slug: string;
+  description?: string;
+  billingType: AdBillingType;
+  durationUnit: AdDurationUnit;
+  /**
+   * @minimum 1
+   * @maximum 12
+   */
+  durationCount?: number;
+  amount: string;
+  compareAtAmount?: string;
+  currency?: AdPlanInputCurrency;
+  isActive?: boolean;
+  sortOrder?: number;
+}
+
+export interface AdPlanUpdate {
+  name?: string;
+  /** @nullable */
+  description?: string | null;
+  amount?: string;
+  /** @nullable */
+  compareAtAmount?: string | null;
+  /** @nullable */
+  stripePriceId?: string | null;
+  isActive?: boolean;
+  sortOrder?: number;
+}
+
 export type GetListingsParams = {
   /**
    * Free-text search over title/description/normalized model
@@ -1413,4 +2177,104 @@ export type VisitComputeProviderParams = {
    * @pattern ^[a-zA-Z0-9/_-]{1,100}$
    */
   source?: string;
+};
+
+export type GetAdsParams = {
+  placement: string;
+  /**
+   * @minimum 1
+   * @maximum 10
+   */
+  limit?: number;
+};
+
+export type GetMyAdCampaignsParams = {
+  status?: AdCampaignStatus;
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
+export type GetMyAdCampaignStatsParams = {
+  from?: string;
+  to?: string;
+};
+
+export type GetMyAdPaymentsParams = {
+  status?: AdPaymentStatus;
+  campaignId?: string;
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
+export type AdminGetAdCampaignsParams = {
+  status?: AdCampaignStatus;
+  placement?: string;
+  advertiserId?: string;
+  billingType?: AdBillingType;
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
+export type AdminGetAdCampaignStatsParams = {
+  from?: string;
+  to?: string;
+};
+
+export type AdminGetAdReportParams = {
+  from?: string;
+  to?: string;
+  placement?: string;
+};
+
+export type AdminGetAdPaymentsParams = {
+  status?: AdPaymentStatus;
+  campaignId?: string;
+  userId?: string;
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
+export type AdminGetAdSubscriptionsParams = {
+  status?: AdSubscriptionStatus;
+  /**
+   * @minimum 1
+   */
+  page?: number;
+  /**
+   * @minimum 1
+   * @maximum 100
+   */
+  limit?: number;
+};
+
+export type AdminGetAdPlansParams = {
+  placementId?: string;
 };

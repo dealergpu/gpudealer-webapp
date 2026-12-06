@@ -13,6 +13,20 @@ export const LEGAL_ENTITY = "Merchkart Inc.";
 export const CONTACT_EMAILS = ["contact@gpudealer.com", "dealergpu@gmail.com"] as const;
 
 /**
+ * Accounts that see the admin panel (`/admin`). This only hides the UI —
+ * the API enforces admin access on its own (ADMIN role + session).
+ * Override with a comma-separated NEXT_PUBLIC_ADMIN_EMAILS.
+ */
+export const ADMIN_EMAILS: readonly string[] = (process.env.NEXT_PUBLIC_ADMIN_EMAILS || "dealergpu@gmail.com")
+  .split(",")
+  .map((email) => email.trim().toLowerCase())
+  .filter(Boolean);
+
+export function isAdminEmail(email: string | null | undefined): boolean {
+  return !!email && ADMIN_EMAILS.includes(email.trim().toLowerCase());
+}
+
+/**
  * schema.org BreadcrumbList for a trail of site paths, e.g. [["Compute", "/compute"]].
  * URLs point at the given locale's version of each page.
  */
