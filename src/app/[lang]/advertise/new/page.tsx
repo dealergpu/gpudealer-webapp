@@ -25,7 +25,7 @@ export default async function NewAdPage({ searchParams }: { searchParams: Promis
   return (
     <>
       <PageHeader eyebrow={t.ads.form.eyebrow} title={t.ads.form.createTitle} description={t.ads.form.createIntro} />
-      <div className="container mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="container mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         <AdCampaignForm mode={{ kind: "create", initialPlanId: planId }} />
       </div>
     </>

@@ -61,7 +61,7 @@ export function PlanOptions({
         <fieldset key={group.type} disabled={disabled}>
           <legend className="mb-1 text-sm font-semibold">{group.title}</legend>
           <p className="mb-3 text-xs text-muted-foreground">{group.hint}</p>
-          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
             {group.plans.map((plan) => {
               const selected = plan.id === value;
               return (

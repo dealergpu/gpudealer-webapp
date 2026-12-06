@@ -27,7 +27,7 @@ export function EditCampaignClient({ id }: { id: string }) {
   return (
     <>
       <PageHeader eyebrow={t.ads.form.eyebrow} title={t.ads.form.editTitle} description={campaign?.headline} />
-      <div className="container mx-auto max-w-5xl px-4 py-10 sm:px-6 lg:px-8">
+      <div className="container mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {isLoading ? (
           <div className="h-96 animate-pulse rounded-3xl bg-muted" aria-busy="true" />
         ) : apiStatus(error) === 404 ? (

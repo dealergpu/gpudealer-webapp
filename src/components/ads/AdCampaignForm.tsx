@@ -420,202 +420,208 @@ export function AdCampaignForm({ mode }: { mode: Mode }) {
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="space-y-6">
-      {/* 1. Slot and plan */}
-      <Section step={1} title={f.slotTitle} description={planEditable ? undefined : f.planLocked}>
-        <fieldset disabled={!planEditable} className="space-y-6">
-          <legend className="sr-only">{f.slotTitle}</legend>
-          <div role="radiogroup" aria-label={f.placement} className="grid gap-2 sm:grid-cols-2">
-            {placements.map((p) => (
-              <button
-                key={p.key}
-                type="button"
-                role="radio"
-                aria-checked={p.key === placementKey}
-                onClick={() => choosePlacement(p.key)}
+    // Desktop: builder on the left (40%), preview pinned on the right (60%)
+    // so it stays in view while editing. Mobile: preview sits before the buttons.
+    <form onSubmit={onSubmit} noValidate className="grid gap-6 lg:grid-cols-5 lg:items-start">
+      <div className="min-w-0 space-y-6 lg:col-span-2">
+        {/* 1. Slot and plan */}
+        <Section step={1} title={f.slotTitle} description={planEditable ? undefined : f.planLocked}>
+          <fieldset disabled={!planEditable} className="space-y-6">
+            <legend className="sr-only">{f.slotTitle}</legend>
+            <div role="radiogroup" aria-label={f.placement} className="grid gap-2 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              {placements.map((p) => (
+                <button
+                  key={p.key}
+                  type="button"
+                  role="radio"
+                  aria-checked={p.key === placementKey}
+                  onClick={() => choosePlacement(p.key)}
+                  className={cn(
+                    "rounded-2xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
+                    p.key === placementKey ? "border-foreground bg-foreground/[0.04]" : "border-border hover:border-foreground/30",
+                  )}
+                >
+                  <span className="block font-medium">{p.name}</span>
+                  {p.description && <span className="mt-1 block text-xs text-muted-foreground">{p.description}</span>}
+                  {!p.isAvailable && <span className="mt-2 block text-xs font-medium text-amber-700">{t.ads.landing.fullyBooked}</span>}
+                </button>
+              ))}
+            </div>
+
+            {planEditable ? (
+              placement && <PlanOptions plans={placement.plans} value={planId} onChange={(id) => { setPlanId(id); setErrors((e) => ({ ...e, planId: "" })); }} name="ad-plan" />
+            ) : (
+              <p className="text-sm">
+                <span className="text-muted-foreground">{f.currentPlan}</span> <span className="font-medium">{campaign?.plan.name}</span>
+                {campaign && (
+                  <span className="ml-2 tabular-nums text-muted-foreground">
+                    · {fmt(f.total, { amount: formatAmount(campaign.totalAmount, campaign.currency, intl) })}
+                  </span>
+                )}
+              </p>
+            )}
+            <FieldError id="planId-error" message={errors.planId} />
+
+            {plan && planEditable && (
+              <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-secondary/50 p-4">
+                {isSubscription ? (
+                  <p className="text-sm text-muted-foreground">{fmt(f.renews, { unit: t.ads.units[plan.durationUnit].per })}</p>
+                ) : (
+                  <div className="space-y-1.5">
+                    <Label htmlFor="ad-periods">{f.periods}</Label>
+                    <div className="flex items-center gap-2">
+                      <Button type="button" size="icon" variant="outline" className="h-9 w-9" aria-label={f.fewer} onClick={() => setPeriods((n) => Math.max(AD_LIMITS.minPeriods, n - 1))} disabled={periods <= AD_LIMITS.minPeriods}>
+                        <Minus className="h-4 w-4" />
+                      </Button>
+                      <Input
+                        id="ad-periods"
+                        type="number"
+                        inputMode="numeric"
+                        min={AD_LIMITS.minPeriods}
+                        max={AD_LIMITS.maxPeriods}
+                        value={periods}
+                        onChange={(e) => setPeriods(Math.round(Number(e.target.value) || 0))}
+                        className="h-9 w-20 text-center"
+                        {...inputProps("periods")}
+                      />
+                      <Button type="button" size="icon" variant="outline" className="h-9 w-9" aria-label={f.more} onClick={() => setPeriods((n) => Math.min(AD_LIMITS.maxPeriods, n + 1))} disabled={periods >= AD_LIMITS.maxPeriods}>
+                        <Plus className="h-4 w-4" />
+                      </Button>
+                      <span className="text-sm text-muted-foreground">
+                        = {formatDuration(t.ads.units, plan.durationUnit, plan.durationCount * Math.max(1, periods))}
+                      </span>
+                    </div>
+                    <FieldError id="periods-error" message={errors.periods} />
+                  </div>
+                )}
+                <div className="text-right">
+                  <PlanPrice plan={plan} className="justify-end text-sm" />
+                  {totalCents != null && (
+                    <p className="mt-1 font-display text-3xl leading-none tabular-nums" aria-live="polite">
+                      {fmt(f.total, { amount: formatCents(totalCents, plan.currency, intl) })}
+                    </p>
+                  )}
+                </div>
+              </div>
+            )}
+          </fieldset>
+        </Section>
+
+        {/* 2. Creative */}
+        <Section step={2} title={f.creativeTitle} description={f.creativeHint}>
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+            {textField("headline")}
+            {textField("title")}
+            <div className="md:col-span-2 lg:col-span-1 xl:col-span-2">{textField("description", { multiline: true })}</div>
+            {textField("ctaLabel")}
+            {textField("destinationUrl", { type: "url" })}
+          </div>
+        </Section>
+
+        {/* 3. Background image */}
+        <Section
+          step={3}
+          title={f.imageTitle}
+          description={
+            placement?.recommendedWidth && placement.recommendedHeight
+              ? fmt(f.imageHint, { width: placement.recommendedWidth, height: placement.recommendedHeight })
+              : f.imageHintNoSize
+          }
+        >
+          <div className="space-y-4">
+            <div className="flex flex-wrap items-center gap-4">
+              <label
                 className={cn(
-                  "rounded-2xl border p-4 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-60",
-                  p.key === placementKey ? "border-foreground bg-foreground/[0.04]" : "border-border hover:border-foreground/30",
+                  "inline-flex cursor-pointer items-center gap-2 rounded-full border border-foreground/15 px-5 py-2 text-sm font-medium transition-colors hover:border-foreground/30 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
+                  uploading && "pointer-events-none opacity-60",
                 )}
               >
-                <span className="block font-medium">{p.name}</span>
-                {p.description && <span className="mt-1 block text-xs text-muted-foreground">{p.description}</span>}
-                {!p.isAvailable && <span className="mt-2 block text-xs font-medium text-amber-700">{t.ads.landing.fullyBooked}</span>}
+                {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageUp className="h-4 w-4" />}
+                {uploading ? f.uploading : imageUrl ? f.replaceImage : f.chooseImage}
+                <input
+                  type="file"
+                  accept={ACCEPTED_AD_PHOTO_TYPES}
+                  className="sr-only"
+                  disabled={uploading}
+                  onChange={(e) => {
+                    void onPickImage(e.target.files?.[0]);
+                    e.target.value = "";
+                  }}
+                  {...inputProps("backgroundImageUrl")}
+                />
+              </label>
+              <p className="text-xs text-muted-foreground">{f.imageTypes}</p>
+            </div>
+            {imageUrl && (
+              <img src={imageUrl} alt="" className="max-h-40 rounded-xl border border-border object-cover" />
+            )}
+            {aspectWarning && placement && (
+              <p className="flex items-start gap-2 text-sm text-amber-700">
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+                {fmt(f.aspectWarning, { width: placement.recommendedWidth ?? 0, height: placement.recommendedHeight ?? 0 })}
+              </p>
+            )}
+            <FieldError id="backgroundImageUrl-error" message={errors.backgroundImageUrl} />
+            {textField("altText")}
+          </div>
+        </Section>
+
+        {/* 4. Start date */}
+        <Section step={4} title={f.startTitle} description={f.startHint}>
+          <div className="max-w-xs space-y-1.5">
+            <Label htmlFor="ad-start">
+              {f.startLabel} <span className="font-normal text-muted-foreground">{t.common.optional}</span>
+            </Label>
+            <Input
+              id="ad-start"
+              type="date"
+              value={startDay}
+              min={isoDay(new Date())}
+              max={isoDay(addDays(new Date(), AD_LIMITS.maxStartDays))}
+              onChange={(e) => setStartDay(e.target.value)}
+              disabled={!startEditable}
+              {...inputProps("requestedStartAt")}
+            />
+            {!startEditable && <p className="text-xs text-muted-foreground">{f.startLocked}</p>}
+            <FieldError id="requestedStartAt-error" message={errors.requestedStartAt} />
+          </div>
+        </Section>
+      </div>
+
+      <div className="min-w-0 lg:sticky lg:top-24 lg:col-span-3 lg:col-start-3 lg:row-span-2 lg:row-start-1 lg:max-h-[calc(100vh-7rem)] lg:overflow-y-auto">
+        {/* 5. Live preview — the real component, without tracking */}
+        <Section step={5} title={f.previewTitleSection} description={f.previewHint}>
+          <div className="mb-4 inline-flex rounded-full border border-border p-1" role="group" aria-label={f.previewDevice}>
+            {(["desktop", "mobile"] as const).map((value) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={layout === value}
+                onClick={() => setLayout(value)}
+                className={cn(
+                  "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
+                  layout === value ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                {value === "desktop" ? <Monitor className="h-3.5 w-3.5" /> : <Smartphone className="h-3.5 w-3.5" />}
+                {value === "desktop" ? f.previewDesktop : f.previewMobile}
               </button>
             ))}
           </div>
-
-          {planEditable ? (
-            placement && <PlanOptions plans={placement.plans} value={planId} onChange={(id) => { setPlanId(id); setErrors((e) => ({ ...e, planId: "" })); }} name="ad-plan" />
-          ) : (
-            <p className="text-sm">
-              <span className="text-muted-foreground">{f.currentPlan}</span> <span className="font-medium">{campaign?.plan.name}</span>
-              {campaign && (
-                <span className="ml-2 tabular-nums text-muted-foreground">
-                  · {fmt(f.total, { amount: formatAmount(campaign.totalAmount, campaign.currency, intl) })}
-                </span>
-              )}
-            </p>
-          )}
-          <FieldError id="planId-error" message={errors.planId} />
-
-          {plan && planEditable && (
-            <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-secondary/50 p-4">
-              {isSubscription ? (
-                <p className="text-sm text-muted-foreground">{fmt(f.renews, { unit: t.ads.units[plan.durationUnit].per })}</p>
-              ) : (
-                <div className="space-y-1.5">
-                  <Label htmlFor="ad-periods">{f.periods}</Label>
-                  <div className="flex items-center gap-2">
-                    <Button type="button" size="icon" variant="outline" className="h-9 w-9" aria-label={f.fewer} onClick={() => setPeriods((n) => Math.max(AD_LIMITS.minPeriods, n - 1))} disabled={periods <= AD_LIMITS.minPeriods}>
-                      <Minus className="h-4 w-4" />
-                    </Button>
-                    <Input
-                      id="ad-periods"
-                      type="number"
-                      inputMode="numeric"
-                      min={AD_LIMITS.minPeriods}
-                      max={AD_LIMITS.maxPeriods}
-                      value={periods}
-                      onChange={(e) => setPeriods(Math.round(Number(e.target.value) || 0))}
-                      className="h-9 w-20 text-center"
-                      {...inputProps("periods")}
-                    />
-                    <Button type="button" size="icon" variant="outline" className="h-9 w-9" aria-label={f.more} onClick={() => setPeriods((n) => Math.min(AD_LIMITS.maxPeriods, n + 1))} disabled={periods >= AD_LIMITS.maxPeriods}>
-                      <Plus className="h-4 w-4" />
-                    </Button>
-                    <span className="text-sm text-muted-foreground">
-                      = {formatDuration(t.ads.units, plan.durationUnit, plan.durationCount * Math.max(1, periods))}
-                    </span>
-                  </div>
-                  <FieldError id="periods-error" message={errors.periods} />
-                </div>
-              )}
-              <div className="text-right">
-                <PlanPrice plan={plan} className="justify-end text-sm" />
-                {totalCents != null && (
-                  <p className="mt-1 font-display text-3xl leading-none tabular-nums" aria-live="polite">
-                    {fmt(f.total, { amount: formatCents(totalCents, plan.currency, intl) })}
-                  </p>
-                )}
-              </div>
+          {placement && (
+            <div className={cn(layout === "mobile" ? "max-w-[390px]" : placement.key === PLACEMENT_HOMEPAGE ? "w-full" : "max-w-[300px]")}>
+              <AdCreative
+                placementKey={placement.key}
+                ad={preview}
+                layout={layout}
+                ratio={{ width: placement.recommendedWidth, height: placement.recommendedHeight }}
+              />
             </div>
           )}
-        </fieldset>
-      </Section>
+        </Section>
+      </div>
 
-      {/* 2. Creative */}
-      <Section step={2} title={f.creativeTitle} description={f.creativeHint}>
-        <div className="grid gap-5 md:grid-cols-2">
-          {textField("headline")}
-          {textField("title")}
-          <div className="md:col-span-2">{textField("description", { multiline: true })}</div>
-          {textField("ctaLabel")}
-          {textField("destinationUrl", { type: "url" })}
-        </div>
-      </Section>
-
-      {/* 3. Background image */}
-      <Section
-        step={3}
-        title={f.imageTitle}
-        description={
-          placement?.recommendedWidth && placement.recommendedHeight
-            ? fmt(f.imageHint, { width: placement.recommendedWidth, height: placement.recommendedHeight })
-            : f.imageHintNoSize
-        }
-      >
-        <div className="space-y-4">
-          <div className="flex flex-wrap items-center gap-4">
-            <label
-              className={cn(
-                "inline-flex cursor-pointer items-center gap-2 rounded-full border border-foreground/15 px-5 py-2 text-sm font-medium transition-colors hover:border-foreground/30 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring",
-                uploading && "pointer-events-none opacity-60",
-              )}
-            >
-              {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <ImageUp className="h-4 w-4" />}
-              {uploading ? f.uploading : imageUrl ? f.replaceImage : f.chooseImage}
-              <input
-                type="file"
-                accept={ACCEPTED_AD_PHOTO_TYPES}
-                className="sr-only"
-                disabled={uploading}
-                onChange={(e) => {
-                  void onPickImage(e.target.files?.[0]);
-                  e.target.value = "";
-                }}
-                {...inputProps("backgroundImageUrl")}
-              />
-            </label>
-            <p className="text-xs text-muted-foreground">{f.imageTypes}</p>
-          </div>
-          {imageUrl && (
-            <img src={imageUrl} alt="" className="max-h-40 rounded-xl border border-border object-cover" />
-          )}
-          {aspectWarning && placement && (
-            <p className="flex items-start gap-2 text-sm text-amber-700">
-              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
-              {fmt(f.aspectWarning, { width: placement.recommendedWidth ?? 0, height: placement.recommendedHeight ?? 0 })}
-            </p>
-          )}
-          <FieldError id="backgroundImageUrl-error" message={errors.backgroundImageUrl} />
-          {textField("altText")}
-        </div>
-      </Section>
-
-      {/* 4. Start date */}
-      <Section step={4} title={f.startTitle} description={f.startHint}>
-        <div className="max-w-xs space-y-1.5">
-          <Label htmlFor="ad-start">
-            {f.startLabel} <span className="font-normal text-muted-foreground">{t.common.optional}</span>
-          </Label>
-          <Input
-            id="ad-start"
-            type="date"
-            value={startDay}
-            min={isoDay(new Date())}
-            max={isoDay(addDays(new Date(), AD_LIMITS.maxStartDays))}
-            onChange={(e) => setStartDay(e.target.value)}
-            disabled={!startEditable}
-            {...inputProps("requestedStartAt")}
-          />
-          {!startEditable && <p className="text-xs text-muted-foreground">{f.startLocked}</p>}
-          <FieldError id="requestedStartAt-error" message={errors.requestedStartAt} />
-        </div>
-      </Section>
-
-      {/* 5. Live preview — the real component, without tracking */}
-      <Section step={5} title={f.previewTitleSection} description={f.previewHint}>
-        <div className="mb-4 inline-flex rounded-full border border-border p-1" role="group" aria-label={f.previewDevice}>
-          {(["desktop", "mobile"] as const).map((value) => (
-            <button
-              key={value}
-              type="button"
-              aria-pressed={layout === value}
-              onClick={() => setLayout(value)}
-              className={cn(
-                "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-medium transition-colors",
-                layout === value ? "bg-foreground text-background" : "text-muted-foreground hover:text-foreground",
-              )}
-            >
-              {value === "desktop" ? <Monitor className="h-3.5 w-3.5" /> : <Smartphone className="h-3.5 w-3.5" />}
-              {value === "desktop" ? f.previewDesktop : f.previewMobile}
-            </button>
-          ))}
-        </div>
-        {placement && (
-          <div className={cn(layout === "mobile" ? "max-w-[390px]" : placement.key === PLACEMENT_HOMEPAGE ? "w-full" : "max-w-[300px]")}>
-            <AdCreative
-              placementKey={placement.key}
-              ad={preview}
-              layout={layout}
-              ratio={{ width: placement.recommendedWidth, height: placement.recommendedHeight }}
-            />
-          </div>
-        )}
-      </Section>
-
-      <div className="flex flex-wrap items-center justify-end gap-3">
+      <div className="flex flex-wrap items-center justify-end gap-3 lg:col-span-2">
         <Button asChild variant="ghost">
           <Link href={campaign ? `/advertise/campaigns/${campaign.id}` : "/advertise"}>{t.common.cancel}</Link>
         </Button>
