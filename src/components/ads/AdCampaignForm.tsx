@@ -462,7 +462,7 @@ export function AdCampaignForm({ mode }: { mode: Mode }) {
           {plan && planEditable && (
             <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-secondary/50 p-4">
               {isSubscription ? (
-                <p className="text-sm text-muted-foreground">{f.renews[plan.durationUnit]}</p>
+                <p className="text-sm text-muted-foreground">{fmt(f.renews, { unit: t.ads.units[plan.durationUnit].per })}</p>
               ) : (
                 <div className="space-y-1.5">
                   <Label htmlFor="ad-periods">{f.periods}</Label>
@@ -599,7 +599,7 @@ export function AdCampaignForm({ mode }: { mode: Mode }) {
               )}
             >
               {value === "desktop" ? <Monitor className="h-3.5 w-3.5" /> : <Smartphone className="h-3.5 w-3.5" />}
-              {f[value]}
+              {value === "desktop" ? f.previewDesktop : f.previewMobile}
             </button>
           ))}
         </div>

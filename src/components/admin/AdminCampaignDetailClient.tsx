@@ -247,7 +247,7 @@ export function AdminCampaignDetailClient({ id }: { id: string }) {
             <span className="text-xs text-muted-foreground">{fmt(a.waiting, { time: relative(campaign.submittedAt) })}</span>
           )}
           {campaign.pauseSource && (
-            <span className="text-xs text-muted-foreground">{fmt(a.pausedBy, { source: a.pauseSource[campaign.pauseSource] })}</span>
+            <span className="text-xs text-muted-foreground">{fmt(a.pausedBy, { source: a.pauseSources[campaign.pauseSource] })}</span>
           )}
         </div>
         <h2 className="mt-3 font-display text-4xl leading-tight">{campaign.headline}</h2>

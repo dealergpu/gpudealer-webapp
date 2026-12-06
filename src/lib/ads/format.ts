@@ -17,22 +17,14 @@ export const formatAdDateTime = (iso: string | null | undefined, intl: string) =
 
 /** "3 days", "1 week", "2 months". */
 export function durationLabel(unit: AdDurationUnit, count: number, m: AdsMessages): string {
-  const u = m.units;
-  const one = count === 1;
-  switch (unit) {
-    case AdDurationUnit.DAY:
-      return fmt(one ? u.day : u.days, { count });
-    case AdDurationUnit.WEEK:
-      return fmt(one ? u.week : u.weeks, { count });
-    case AdDurationUnit.MONTH:
-      return fmt(one ? u.month : u.months, { count });
-  }
+  const u = m.units[unit];
+  return fmt(count === 1 ? u.one : u.many, { count });
 }
 
 /** The per-period unit for "$350 / week": "week", or "3 days" when a plan covers several. */
 export function periodUnitLabel(unit: AdDurationUnit, count: number, m: AdsMessages): string {
   if (count !== 1) return durationLabel(unit, count, m);
-  return unit === AdDurationUnit.DAY ? m.units.perDay : unit === AdDurationUnit.WEEK ? m.units.perWeek : m.units.perMonth;
+  return m.units[unit].per;
 }
 
 /** "One-time × 2", "Weekly", "Monthly". */

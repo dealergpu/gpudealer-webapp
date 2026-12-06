@@ -96,7 +96,7 @@ function EditorDialog({ state, onClose }: { state: NonNullable<DialogState>; onC
   const handleError = useAdErrorHandler({ admin: true });
   const [errors, setErrors] = useState<FieldErrors>({});
   const [saving, setSaving] = useState(false);
-  const [values, setValues] = useState<Values>(() => {
+  const [values, setValues] = useState<Values>((): Values => {
     if (state.kind === "plan") {
       const plan = state.plan;
       return {

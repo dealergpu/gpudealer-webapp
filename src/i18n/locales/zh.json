@@ -2004,22 +2004,31 @@
       "cardBody": "在商品页面触达 GPU 买家。",
       "from": "{price} 起",
       "cta": "在此投放广告",
-      "fullyBooked": "已订满，加入候补名单"
+      "fullyBooked": "已订满，加入候补名单",
+      "cardTitle": "在此投放广告",
+      "fromPrice": "{price} / {per} 起",
+      "joinWaitlist": "加入候补名单"
     },
     "suggested": {
       "eyebrow": "相似商品",
       "title": "推荐 GPU"
     },
     "units": {
-      "day": "{count} 天",
-      "days": "{count} 天",
-      "week": "{count} 周",
-      "weeks": "{count} 周",
-      "month": "{count} 个月",
-      "months": "{count} 个月",
-      "perDay": "天",
-      "perWeek": "周",
-      "perMonth": "月"
+      "DAY": {
+        "one": "{count} 天",
+        "many": "{count} 天",
+        "per": "天"
+      },
+      "WEEK": {
+        "one": "{count} 周",
+        "many": "{count} 周",
+        "per": "周"
+      },
+      "MONTH": {
+        "one": "{count} 个月",
+        "many": "{count} 个月",
+        "per": "月"
+      }
     },
     "landing": {
       "eyebrow": "广告投放",
@@ -2064,7 +2073,15 @@
           "q": "我能看到哪些数据？",
           "a": "展示次数、点击次数、点击率，以及观看者所在的国家和使用的设备。"
         }
-      ]
+      ],
+      "metaTitle": "在 GPUDealer 投放广告",
+      "metaDescription": "让买卖 GPU、GPU 服务器和 AI 硬件的用户看到您的横幅。按天、周或月付费。",
+      "intro": "您的横幅将展示给买卖二手 GPU、GPU 服务器和 AI 硬件的用户。",
+      "loadFailed": "无法加载广告位。",
+      "noPlans": "该广告位目前没有可用套餐。",
+      "slotLeft": "剩余 {count} 个广告位",
+      "preview": "示例",
+      "faqEyebrow": "常见问题"
     },
     "status": {
       "DRAFT": "草稿",
@@ -2086,7 +2103,13 @@
       "weekly": "按周",
       "monthly": "按月",
       "daily": "按天",
-      "every": "每{unit}"
+      "every": "每{unit}",
+      "oneTime": "一次性 × {count}",
+      "subscription": {
+        "DAY": "每天",
+        "WEEK": "每周",
+        "MONTH": "每月"
+      }
     },
     "form": {
       "createTitle": "创建广告",
@@ -2152,7 +2175,57 @@
       "savedTitle": "修改已保存",
       "noChanges": "没有任何修改。",
       "checkoutFailedTitle": "广告已保存为草稿",
-      "notFound": "该广告不存在或不属于您。"
+      "notFound": "该广告不存在或不属于您。",
+      "eyebrow": "广告",
+      "createIntro": "选择广告位，填写广告内容并上传图片。下一步付款，广告上线前需经过审核。",
+      "cancelledNotEditable": "此广告已取消，无法编辑。",
+      "slotTitle": "广告位和套餐",
+      "currentPlan": "当前套餐：",
+      "fewer": "减少",
+      "more": "增加",
+      "periodsRange": "请选择 {min} 到 {max} 之间",
+      "creativeTitle": "广告内容",
+      "creativeHint": "保持简短。标题是用户最先看到的内容。",
+      "fields": {
+        "headline": "标题",
+        "title": "副标题",
+        "description": "描述",
+        "ctaLabel": "按钮文字",
+        "destinationUrl": "链接",
+        "altText": "图片描述（替代文本）"
+      },
+      "placeholders": {
+        "headline": "H100 服务器现货",
+        "title": "8× H100 SXM 节点，即可发货",
+        "description": "企业级保修，全球发货。",
+        "ctaLabel": "了解更多",
+        "destinationUrl": "https://",
+        "altText": "一排 GPU 服务器"
+      },
+      "hints": {
+        "destinationUrl": "用户点击广告后前往的页面，必须以 https:// 开头。",
+        "altText": "供屏幕阅读器描述图片。"
+      },
+      "imageTitle": "背景图片",
+      "imageHint": "建议尺寸 {width} × {height}。",
+      "imageHintNoSize": "请使用宽幅高清图片。",
+      "imageTypes": "JPEG、PNG 或 WebP，最大 2 MB。",
+      "chooseImage": "选择图片",
+      "replaceImage": "更换图片",
+      "uploading": "上传中…",
+      "aspectWarning": "此图片的比例与广告位（{width} × {height}）不同，将被裁剪。",
+      "startTitle": "开始日期",
+      "startHint": "广告在审核通过后开始投放；如果此日期更晚，则从此日期开始。",
+      "startTooFar": "请选择 {days} 天以内的日期",
+      "previewTitleSection": "预览",
+      "previewHint": "这就是您的广告的实际效果。",
+      "previewDevice": "预览设备",
+      "previewHeadline": "您的标题",
+      "previewTitle": "您的副标题",
+      "saveChanges": "保存更改",
+      "saveAndSubmit": "保存并提交审核",
+      "saved": "已保存更改",
+      "reviewConfirmPaused": "由于是您暂停的，审核通过后广告仍保持暂停。"
     },
     "list": {
       "title": "我的广告",
@@ -2250,7 +2323,32 @@
       "resumedTitle": "广告已恢复",
       "cancelledTitle": "广告已取消",
       "preview": "您的广告",
-      "destination": "链接到"
+      "destination": "链接到",
+      "metaTitle": "我的广告",
+      "eyebrow": "我的广告",
+      "notFound": "未找到广告",
+      "notFoundBody": "此广告不存在或不属于您。",
+      "loadFailed": "无法加载此广告。",
+      "backToAds": "返回我的广告",
+      "actions": "操作",
+      "cancel": "取消广告",
+      "cancelledNote": "此广告已取消。",
+      "creative": "广告内容",
+      "inReviewNote": "您的广告正在审核中，通常在一个工作日内完成。",
+      "checkoutTimeout": "尚未收到付款确认，请一分钟后刷新页面。",
+      "noBillingAccount": "尚无账单账户，首次付款后会自动创建。",
+      "plan": "套餐",
+      "total": "总计",
+      "startsAt": "开始",
+      "endsAt": "结束",
+      "onApproval": "审核通过时",
+      "asSoonAsApproved": "审核通过后立即",
+      "pausedCredited": "已补回暂停时间：{duration}",
+      "renewal": "续订",
+      "endsOnCancelled": "{date} 结束（已取消续订）",
+      "renewOnToast": "已开启自动续订",
+      "renewOffToast": "已关闭自动续订",
+      "stats": "效果数据"
     },
     "stats": {
       "title": "效果数据",
@@ -2283,13 +2381,71 @@
       "pageNames": {
         "home": "首页",
         "listing": "商品页面"
-      }
+      },
+      "lifetimeTotals": "累计展示次数",
+      "lifetimeHint": "{clicks} 次点击 · 点击率 {ctr}",
+      "lastDays": "最近 {count} 天",
+      "rangeOrder": "开始日期必须早于结束日期。",
+      "devicesTitle": "设备",
+      "impressionsShort": "展示"
     },
     "errors": {
       "generic": "出了点问题，请重试。",
       "conflictTitle": "操作未完成",
       "rateLimited": "请求过于频繁，请稍后再试。",
-      "signInAgain": "请重新登录。"
+      "signInAgain": "请重新登录。",
+      "notAllowed": "无权限"
+    },
+    "slotLabel": "赞助内容",
+    "percentOff": "优惠 {percent}%",
+    "oneTimeGroup": "一次性",
+    "oneTimeHint": "一次付款，广告在您购买的时长内投放。",
+    "subscriptionGroup": "订阅",
+    "subscriptionHint": "自动续订，直到您取消。可随时暂停或取消。",
+    "paymentStatus": {
+      "PENDING": "待处理",
+      "SUCCEEDED": "已支付",
+      "FAILED": "失败",
+      "EXPIRED": "已过期",
+      "REFUNDED": "已退款",
+      "PARTIALLY_REFUNDED": "部分退款"
+    },
+    "subscriptionStatus": {
+      "INCOMPLETE": "未完成",
+      "INCOMPLETE_EXPIRED": "已过期",
+      "TRIALING": "试用",
+      "ACTIVE": "有效",
+      "PAST_DUE": "逾期",
+      "CANCELED": "已取消",
+      "UNPAID": "未支付",
+      "PAUSED": "已暂停"
+    },
+    "campaigns": {
+      "eyebrow": "广告",
+      "title": "我的广告",
+      "description": "您创建的所有广告及其状态和日期。",
+      "filterLabel": "按状态筛选",
+      "emptyTitle": "还没有广告",
+      "emptyBody": "创建广告，让 GPU 买家看到您的品牌。",
+      "emptyFiltered": "没有此状态的广告。",
+      "loadFailed": "无法加载您的广告。",
+      "schedule": "日期",
+      "notScheduled": "尚未排期",
+      "billing": "计费",
+      "total": "总计"
+    },
+    "payments": {
+      "title": "付款记录",
+      "date": "日期",
+      "reason": "类型",
+      "status": "状态",
+      "amount": "金额",
+      "refunded": "已退款",
+      "reasonCheckout": "购买",
+      "reasonRenewal": "续订",
+      "showIncomplete": "显示未完成",
+      "empty": "暂无付款。",
+      "loadFailed": "无法加载付款记录。"
     }
   },
   "adminAds": {
@@ -2303,7 +2459,8 @@
       "reports": "报表",
       "payments": "付款",
       "subscriptions": "订阅",
-      "pricing": "价格"
+      "pricing": "价格",
+      "overview": "概览"
     },
     "cards": {
       "review": "广告审核",
@@ -2381,7 +2538,34 @@
       "subscription": "订阅",
       "stripeSubscription": "Stripe 订阅",
       "payments": "付款记录",
-      "stats": "数据"
+      "stats": "数据",
+      "action": {
+        "approve": "批准",
+        "reject": "拒绝",
+        "pause": "暂停",
+        "resume": "恢复",
+        "takeOver": "接管暂停",
+        "cancel": "取消"
+      },
+      "backToQueue": "返回审核队列",
+      "waiting": "已等待 {time}",
+      "pausedBy": "暂停方：{source}",
+      "realSize": "{name} 中的实际尺寸（{width} × {height}）",
+      "name": "姓名",
+      "submitted": "提交时间",
+      "pausedTotal": "已补回的暂停时间",
+      "collection": "计费",
+      "collecting": "正常扣款",
+      "renewalOn": "自动续订",
+      "renewalOff": "本期结束后终止",
+      "stripe": "Stripe",
+      "testMode": "测试",
+      "creditPaused": "补回暂停时间",
+      "internalNote": "内部备注",
+      "internalNoteHint": "广告主不可见。",
+      "rejectionPlaceholder": "广告主需要修改的内容",
+      "rejectionHint": "广告主可以看到此内容。",
+      "reasonRequired": "请向广告主说明原因"
     },
     "reports": {
       "title": "广告报表",
@@ -2399,7 +2583,10 @@
       "net": "净额",
       "byStatus": "各状态广告数",
       "count": "数量",
-      "noTotals": "该广告位暂无数据。"
+      "noTotals": "该广告位暂无数据。",
+      "description": "所有广告的展示、点击和收入，已排除机器人流量。",
+      "botsFiltered": "个机器人事件已过滤",
+      "campaignsByStatus": "按状态统计广告"
     },
     "payments": {
       "title": "广告付款",
@@ -2413,7 +2600,11 @@
       "campaignId": "广告 ID",
       "userId": "用户 ID",
       "allStatuses": "全部状态",
-      "empty": "暂无付款。"
+      "empty": "暂无付款。",
+      "date": "日期",
+      "status": "状态",
+      "amount": "金额",
+      "refunded": "已退款"
     },
     "subscriptions": {
       "title": "广告订阅",
@@ -2422,7 +2613,12 @@
       "collectionPaused": "扣费已暂停",
       "empty": "暂无订阅。",
       "yes": "是",
-      "no": "否"
+      "no": "否",
+      "campaign": "广告",
+      "user": "用户",
+      "status": "状态",
+      "renewal": "续订",
+      "stripe": "Stripe"
     },
     "pricing": {
       "title": "广告价格",
@@ -2458,7 +2654,57 @@
       "addPlan": "添加套餐",
       "createPlan": "创建套餐",
       "created": "套餐已创建",
-      "noPlans": "暂无套餐。"
+      "noPlans": "暂无套餐。",
+      "status": "状态",
+      "maxAds": "最多 {count} 个广告",
+      "maxActiveAdsHint": "同时可占用此广告位的广告数量。留空表示不限。",
+      "placementKey": "Key：{key}（不可更改）",
+      "newPlan": "新建套餐",
+      "newPlanFor": "为 {name} 新建套餐",
+      "newPlanHint": "套餐创建后，计费类型、时长和币种不可更改。",
+      "editPlan": "编辑套餐",
+      "editPlanNamed": "编辑 {name}",
+      "editPlanHint": "新价格仅适用于新的结账，现有订阅保持原价。",
+      "amountHint": "以主币单位填写，例如 50 或 49.99",
+      "slugHint": "小写字母、数字和连字符",
+      "stripePriceIdHint": "可选。留空则按上方金额在结账时定价。",
+      "amountInvalid": "请输入金额，例如 50 或 49.99",
+      "durationInvalid": "请输入 1 到 12 之间的整数",
+      "integerInvalid": "请输入整数",
+      "pageTypeInvalid": "请使用大写字母、数字和下划线，例如 HOME",
+      "priceIdInvalid": "Stripe 价格 ID 以 price_ 开头",
+      "slugInvalid": "请使用小写字母、数字和连字符"
+    },
+    "metaTitle": "管理后台",
+    "navLabel": "管理后台栏目",
+    "loadFailed": "无法加载此页面。",
+    "noApiAccess": "该账户在 API 上没有管理员权限。",
+    "home": {
+      "review": "广告审核",
+      "reviewCount": "广告审核（{count} 个待审核）",
+      "reviewBody": "批准或拒绝等待审核的已付费广告。",
+      "reports": "广告报表",
+      "reportsBody": "所有广告的展示、点击和收入。",
+      "payments": "广告付款",
+      "paymentsBody": "所有 Stripe 付款，附 Stripe 后台链接。",
+      "pricing": "广告价格",
+      "pricingBody": "广告位、套餐和价格。"
+    },
+    "campaigns": {
+      "title": "广告",
+      "queueTitle": "审核队列",
+      "queueHint": "等待审核的已付费广告，按时间从早到晚排列。",
+      "statusFilter": "按状态筛选",
+      "placement": "广告位",
+      "billingType": "计费",
+      "ad": "广告",
+      "advertiser": "广告主",
+      "status": "状态",
+      "waiting": "等待时长",
+      "created": "创建时间",
+      "total": "总计",
+      "empty": "没有广告。",
+      "queueEmpty": "没有待审核的广告。"
     }
   }
 }

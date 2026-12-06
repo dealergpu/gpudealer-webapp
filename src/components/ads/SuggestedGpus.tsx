@@ -75,7 +75,7 @@ export async function SuggestedGpus({ listing }: { listing: Listing }) {
   cards.splice(1, 0, sponsored);
 
   return (
-    <Shell title={t.ads.suggestedTitle}>
+    <Shell title={t.ads.suggested.title}>
       <div className={GRID}>{cards}</div>
     </Shell>
   );
@@ -84,7 +84,7 @@ export async function SuggestedGpus({ listing }: { listing: Listing }) {
 export async function SuggestedGpusSkeleton() {
   const { t } = await getI18n();
   return (
-    <Shell title={t.ads.suggestedTitle}>
+    <Shell title={t.ads.suggested.title}>
       <div className={GRID}>
         {Array.from({ length: LISTING_SLOTS + 1 }, (_, i) => <ListingCardSkeleton key={i} />)}
       </div>

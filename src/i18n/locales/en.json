@@ -2004,22 +2004,31 @@
       "cardBody": "Reach GPU buyers on listing pages.",
       "from": "From {price}",
       "cta": "Advertise here",
-      "fullyBooked": "Fully booked, join the waitlist"
+      "fullyBooked": "Fully booked, join the waitlist",
+      "cardTitle": "Advertise here",
+      "fromPrice": "From {price} / {per}",
+      "joinWaitlist": "Join the waitlist"
     },
     "suggested": {
       "eyebrow": "More like this",
       "title": "Suggested GPUs"
     },
     "units": {
-      "day": "{count} day",
-      "days": "{count} days",
-      "week": "{count} week",
-      "weeks": "{count} weeks",
-      "month": "{count} month",
-      "months": "{count} months",
-      "perDay": "day",
-      "perWeek": "week",
-      "perMonth": "month"
+      "DAY": {
+        "one": "{count} day",
+        "many": "{count} days",
+        "per": "day"
+      },
+      "WEEK": {
+        "one": "{count} week",
+        "many": "{count} weeks",
+        "per": "week"
+      },
+      "MONTH": {
+        "one": "{count} month",
+        "many": "{count} months",
+        "per": "month"
+      }
     },
     "landing": {
       "eyebrow": "Advertising",
@@ -2064,7 +2073,15 @@
           "q": "What do I get?",
           "a": "A dashboard with impressions, clicks, click-through rate, and where your viewers are: countries and devices."
         }
-      ]
+      ],
+      "metaTitle": "Advertise on GPUDealer",
+      "metaDescription": "Put your banner in front of people buying and selling GPUs, GPU servers and AI hardware. Pay per day, week or month.",
+      "intro": "Your banner is seen by people buying and selling used GPUs, GPU servers and AI hardware.",
+      "loadFailed": "We couldn't load the advertising slots.",
+      "noPlans": "No plans are available for this slot right now.",
+      "slotLeft": "{count} slot left",
+      "preview": "Example",
+      "faqEyebrow": "FAQ"
     },
     "status": {
       "DRAFT": "Draft",
@@ -2086,7 +2103,13 @@
       "weekly": "Weekly",
       "monthly": "Monthly",
       "daily": "Daily",
-      "every": "Every {unit}"
+      "every": "Every {unit}",
+      "oneTime": "One-time × {count}",
+      "subscription": {
+        "DAY": "Daily",
+        "WEEK": "Weekly",
+        "MONTH": "Monthly"
+      }
     },
     "form": {
       "createTitle": "Create your ad",
@@ -2152,7 +2175,57 @@
       "savedTitle": "Changes saved",
       "noChanges": "Nothing has changed.",
       "checkoutFailedTitle": "Your ad is saved as a draft",
-      "notFound": "This ad doesn't exist or isn't yours."
+      "notFound": "This ad doesn't exist or isn't yours.",
+      "eyebrow": "Advertising",
+      "createIntro": "Pick a slot, write your ad and upload an image. You pay on the next step, and we review your ad before it goes live.",
+      "cancelledNotEditable": "This ad was cancelled and can't be edited.",
+      "slotTitle": "Slot and plan",
+      "currentPlan": "Current plan:",
+      "fewer": "Fewer",
+      "more": "More",
+      "periodsRange": "Choose between {min} and {max}",
+      "creativeTitle": "Your ad",
+      "creativeHint": "Keep it short. The headline is the first thing people read.",
+      "fields": {
+        "headline": "Headline",
+        "title": "Title",
+        "description": "Description",
+        "ctaLabel": "Button label",
+        "destinationUrl": "Link",
+        "altText": "Image description (alt text)"
+      },
+      "placeholders": {
+        "headline": "H100 servers in stock",
+        "title": "8× H100 SXM nodes, ready to ship",
+        "description": "Enterprise warranty. Ships worldwide.",
+        "ctaLabel": "Learn more",
+        "destinationUrl": "https://",
+        "altText": "A rack of GPU servers"
+      },
+      "hints": {
+        "destinationUrl": "Where people go when they click your ad. Must start with https://.",
+        "altText": "Describes the image for screen readers."
+      },
+      "imageTitle": "Background image",
+      "imageHint": "Recommended size {width} × {height}.",
+      "imageHintNoSize": "Use a wide, high-resolution image.",
+      "imageTypes": "JPEG, PNG or WebP, up to 2 MB.",
+      "chooseImage": "Choose image",
+      "replaceImage": "Replace image",
+      "uploading": "Uploading…",
+      "aspectWarning": "This image is a different shape from the slot ({width} × {height}), so it will be cropped.",
+      "startTitle": "Start date",
+      "startHint": "Your ad starts when it's approved, or on this date if later.",
+      "startTooFar": "Pick a date within {days} days",
+      "previewTitleSection": "Preview",
+      "previewHint": "This is exactly how your ad will look.",
+      "previewDevice": "Preview device",
+      "previewHeadline": "Your headline",
+      "previewTitle": "Your title",
+      "saveChanges": "Save changes",
+      "saveAndSubmit": "Save and send for review",
+      "saved": "Changes saved",
+      "reviewConfirmPaused": "It stays paused after approval because you paused it."
     },
     "list": {
       "title": "Your ads",
@@ -2250,7 +2323,32 @@
       "resumedTitle": "Ad resumed",
       "cancelledTitle": "Ad cancelled",
       "preview": "Your ad",
-      "destination": "Links to"
+      "destination": "Links to",
+      "metaTitle": "Your ad",
+      "eyebrow": "Your ad",
+      "notFound": "Ad not found",
+      "notFoundBody": "This ad doesn't exist or isn't yours.",
+      "loadFailed": "We couldn't load this ad.",
+      "backToAds": "Back to your ads",
+      "actions": "Actions",
+      "cancel": "Cancel ad",
+      "cancelledNote": "This ad was cancelled.",
+      "creative": "Your ad",
+      "inReviewNote": "Your ad is in review. We usually review ads within one business day.",
+      "checkoutTimeout": "We haven't received the payment confirmation yet. Refresh this page in a minute.",
+      "noBillingAccount": "There's no billing account yet. It's created with your first payment.",
+      "plan": "Plan",
+      "total": "Total",
+      "startsAt": "Starts",
+      "endsAt": "Ends",
+      "onApproval": "On approval",
+      "asSoonAsApproved": "As soon as approved",
+      "pausedCredited": "Paused time credited: {duration}",
+      "renewal": "Renewal",
+      "endsOnCancelled": "Ends on {date} (renewal cancelled)",
+      "renewOnToast": "Auto-renew turned on",
+      "renewOffToast": "Auto-renew turned off",
+      "stats": "Performance"
     },
     "stats": {
       "title": "Performance",
@@ -2283,13 +2381,71 @@
       "pageNames": {
         "home": "Homepage",
         "listing": "Listing pages"
-      }
+      },
+      "lifetimeTotals": "Lifetime impressions",
+      "lifetimeHint": "{clicks} clicks · {ctr} CTR",
+      "lastDays": "Last {count} days",
+      "rangeOrder": "The start date must be before the end date.",
+      "devicesTitle": "Devices",
+      "impressionsShort": "Views"
     },
     "errors": {
       "generic": "Something went wrong. Please try again.",
       "conflictTitle": "That didn't work",
       "rateLimited": "Too many requests. Wait a minute and try again.",
-      "signInAgain": "Please sign in again."
+      "signInAgain": "Please sign in again.",
+      "notAllowed": "Not allowed"
+    },
+    "slotLabel": "Sponsored",
+    "percentOff": "{percent}% off",
+    "oneTimeGroup": "One-time",
+    "oneTimeHint": "Pay once. Your ad runs for the time you buy.",
+    "subscriptionGroup": "Subscription",
+    "subscriptionHint": "Renews automatically until you cancel. Pause or cancel any time.",
+    "paymentStatus": {
+      "PENDING": "Pending",
+      "SUCCEEDED": "Paid",
+      "FAILED": "Failed",
+      "EXPIRED": "Expired",
+      "REFUNDED": "Refunded",
+      "PARTIALLY_REFUNDED": "Partly refunded"
+    },
+    "subscriptionStatus": {
+      "INCOMPLETE": "Incomplete",
+      "INCOMPLETE_EXPIRED": "Expired",
+      "TRIALING": "Trial",
+      "ACTIVE": "Active",
+      "PAST_DUE": "Past due",
+      "CANCELED": "Cancelled",
+      "UNPAID": "Unpaid",
+      "PAUSED": "Paused"
+    },
+    "campaigns": {
+      "eyebrow": "Advertising",
+      "title": "Your ads",
+      "description": "Every ad you've created, with its status and dates.",
+      "filterLabel": "Filter by status",
+      "emptyTitle": "No ads yet",
+      "emptyBody": "Create an ad to put your brand in front of GPU buyers.",
+      "emptyFiltered": "No ads with this status.",
+      "loadFailed": "We couldn't load your ads.",
+      "schedule": "Dates",
+      "notScheduled": "Not scheduled yet",
+      "billing": "Billing",
+      "total": "Total"
+    },
+    "payments": {
+      "title": "Payments",
+      "date": "Date",
+      "reason": "Type",
+      "status": "Status",
+      "amount": "Amount",
+      "refunded": "Refunded",
+      "reasonCheckout": "Purchase",
+      "reasonRenewal": "Renewal",
+      "showIncomplete": "Show incomplete",
+      "empty": "No payments yet.",
+      "loadFailed": "We couldn't load the payments."
     }
   },
   "adminAds": {
@@ -2303,7 +2459,8 @@
       "reports": "Reports",
       "payments": "Payments",
       "subscriptions": "Subscriptions",
-      "pricing": "Prices"
+      "pricing": "Prices",
+      "overview": "Overview"
     },
     "cards": {
       "review": "Ads review",
@@ -2381,7 +2538,34 @@
       "subscription": "Subscription",
       "stripeSubscription": "Stripe subscription",
       "payments": "Payments",
-      "stats": "Stats"
+      "stats": "Stats",
+      "action": {
+        "approve": "Approve",
+        "reject": "Reject",
+        "pause": "Pause",
+        "resume": "Resume",
+        "takeOver": "Take over pause",
+        "cancel": "Cancel"
+      },
+      "backToQueue": "Back to the queue",
+      "waiting": "Waiting {time}",
+      "pausedBy": "Paused by {source}",
+      "realSize": "Actual size in {name} ({width} × {height})",
+      "name": "Name",
+      "submitted": "Submitted",
+      "pausedTotal": "Paused time credited",
+      "collection": "Billing",
+      "collecting": "Collecting",
+      "renewalOn": "Renews",
+      "renewalOff": "Ends at period end",
+      "stripe": "Stripe",
+      "testMode": "Test",
+      "creditPaused": "Give back the paused time",
+      "internalNote": "Internal note",
+      "internalNoteHint": "Never shown to the advertiser.",
+      "rejectionPlaceholder": "What the advertiser needs to fix",
+      "rejectionHint": "The advertiser sees this.",
+      "reasonRequired": "Give the advertiser a reason"
     },
     "reports": {
       "title": "Ad reports",
@@ -2399,7 +2583,10 @@
       "net": "Net",
       "byStatus": "Ads by status",
       "count": "Count",
-      "noTotals": "No data for this slot."
+      "noTotals": "No data for this slot.",
+      "description": "Impressions, clicks and revenue across all ads. Bot traffic is excluded.",
+      "botsFiltered": "bot events filtered out",
+      "campaignsByStatus": "Ads by status"
     },
     "payments": {
       "title": "Ad payments",
@@ -2413,7 +2600,11 @@
       "campaignId": "Ad id",
       "userId": "User id",
       "allStatuses": "All statuses",
-      "empty": "No payments."
+      "empty": "No payments.",
+      "date": "Date",
+      "status": "Status",
+      "amount": "Amount",
+      "refunded": "Refunded"
     },
     "subscriptions": {
       "title": "Ad subscriptions",
@@ -2422,7 +2613,12 @@
       "collectionPaused": "Billing paused",
       "empty": "No subscriptions.",
       "yes": "Yes",
-      "no": "No"
+      "no": "No",
+      "campaign": "Ad",
+      "user": "User",
+      "status": "Status",
+      "renewal": "Renewal",
+      "stripe": "Stripe"
     },
     "pricing": {
       "title": "Ad prices",
@@ -2458,7 +2654,57 @@
       "addPlan": "Add plan",
       "createPlan": "Create plan",
       "created": "Plan created",
-      "noPlans": "No plans yet."
+      "noPlans": "No plans yet.",
+      "status": "Status",
+      "maxAds": "max {count} ads",
+      "maxActiveAdsHint": "How many ads can hold this slot at once. Leave empty for unlimited.",
+      "placementKey": "Key: {key} (can't be changed)",
+      "newPlan": "New plan",
+      "newPlanFor": "New plan for {name}",
+      "newPlanHint": "Billing type, duration and currency can't be changed after the plan is created.",
+      "editPlan": "Edit plan",
+      "editPlanNamed": "Edit {name}",
+      "editPlanHint": "New prices apply to new checkouts only. Existing subscriptions keep their price.",
+      "amountHint": "In major units, e.g. 50 or 49.99",
+      "slugHint": "Lowercase letters, numbers and hyphens",
+      "stripePriceIdHint": "Optional. Leave empty to price at checkout from the amount above.",
+      "amountInvalid": "Enter an amount like 50 or 49.99",
+      "durationInvalid": "Enter a whole number from 1 to 12",
+      "integerInvalid": "Enter a whole number",
+      "pageTypeInvalid": "Use uppercase letters, numbers and underscores, e.g. HOME",
+      "priceIdInvalid": "Stripe price ids start with price_",
+      "slugInvalid": "Use lowercase letters, numbers and hyphens"
+    },
+    "metaTitle": "Admin",
+    "navLabel": "Admin sections",
+    "loadFailed": "We couldn't load this page.",
+    "noApiAccess": "This account doesn't have admin access on the API.",
+    "home": {
+      "review": "Ads review",
+      "reviewCount": "Ads review ({count} pending)",
+      "reviewBody": "Approve or reject paid ads waiting for review.",
+      "reports": "Ad reports",
+      "reportsBody": "Impressions, clicks and revenue across all ads.",
+      "payments": "Ad payments",
+      "paymentsBody": "Every Stripe payment, with links to the Stripe dashboard.",
+      "pricing": "Ad prices",
+      "pricingBody": "Slots, plans and prices."
+    },
+    "campaigns": {
+      "title": "Ads",
+      "queueTitle": "Review queue",
+      "queueHint": "Paid ads waiting for review, oldest first.",
+      "statusFilter": "Filter by status",
+      "placement": "Slot",
+      "billingType": "Billing",
+      "ad": "Ad",
+      "advertiser": "Advertiser",
+      "status": "Status",
+      "waiting": "Waiting",
+      "created": "Created",
+      "total": "Total",
+      "empty": "No ads here.",
+      "queueEmpty": "Nothing to review."
     }
   }
 }

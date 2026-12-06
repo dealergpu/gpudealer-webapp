@@ -46,15 +46,15 @@ export function useAdErrorHandler({ admin = false }: { admin?: boolean } = {}) {
         router.push(signInPath(pathname));
         break;
       case 403:
-        toast({ title: t.ads.errors.notAllowed, description: admin ? t.adminAds.noApiAccess : message, variant: "destructive" });
+        toast({ title: t.ads.errors.notAllowed, description: admin ? t.adminAds.notAdminApi : message, variant: "destructive" });
         break;
       case 429:
-        toast({ title: t.ads.errors.slowDown, description: t.ads.errors.tooFast, variant: "destructive" });
+        toast({ title: t.ads.errors.conflictTitle, description: t.ads.errors.rateLimited, variant: "destructive" });
         break;
       case 400:
       case 404:
       case 409:
-        toast({ title: t.ads.errors.couldNotComplete, description: message ?? t.common.genericError, variant: "destructive" });
+        toast({ title: t.ads.errors.conflictTitle, description: message ?? t.common.genericError, variant: "destructive" });
         break;
       default:
         toast({ title: t.error.title, description: t.common.genericError, variant: "destructive" });

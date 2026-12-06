@@ -90,7 +90,7 @@ export function TotalsTiles({ totals }: { totals: AdStatsTotals }) {
       <KpiTile label={s.impressions} value={n.format(totals.impressions)} />
       <KpiTile label={s.clicks} value={n.format(totals.clicks)} />
       <KpiTile label={s.ctr} value={formatCtr(totals.ctr, intl)} />
-      <KpiTile label={s.uniqueVisitors} value={uniques} />
+      <KpiTile label={s.uniques} value={uniques} />
     </KpiGrid>
   );
 }
@@ -108,7 +108,7 @@ export function useBreakdownLabel() {
   return (kind: "country" | "device" | "plain", key: string | null) => {
     if (key == null) return t.ads.stats.unknown;
     if (kind === "country" && /^[A-Z]{2}$/.test(key)) return regions?.of(key) ?? key;
-    if (kind === "device") return t.ads.stats.devices[key as keyof typeof t.ads.stats.devices] ?? key;
+    if (kind === "device") return t.ads.stats.deviceNames[key as keyof typeof t.ads.stats.deviceNames] ?? key;
     return key;
   };
 }
@@ -138,7 +138,7 @@ export function BreakdownTable({
           <thead>
             <tr className="text-left text-xs text-muted-foreground">
               <th scope="col" className="px-4 py-2 font-medium">{firstColumn ?? title}</th>
-              <th scope="col" className="px-2 py-2 text-right font-medium">{s.impressionsShort}</th>
+              <th scope="col" className="px-2 py-2 text-right font-medium">{s.impressions}</th>
               <th scope="col" className="px-2 py-2 text-right font-medium">{s.clicks}</th>
               <th scope="col" className="px-4 py-2 text-right font-medium">{s.ctr}</th>
             </tr>
@@ -205,7 +205,7 @@ export function StatsPanel({
         <StatsSkeleton />
       ) : isError || !data ? (
         <div className="rounded-2xl border border-border bg-card p-6 text-center">
-          <p className="text-sm text-muted-foreground">{s.loadFailed}</p>
+          <p className="text-sm text-muted-foreground">{s.loadError}</p>
           <Button variant="outline" size="sm" className="mt-3" onClick={onRetry}>{t.common.tryAgain}</Button>
         </div>
       ) : (
@@ -214,15 +214,15 @@ export function StatsPanel({
           <DailySection daily={data.daily} from={data.range.from} to={data.range.to} />
           <div className="grid gap-4 lg:grid-cols-3">
             <BreakdownTable title={s.countries} rows={data.byCountry} kind="country" />
-            <BreakdownTable title={s.devicesTitle} rows={data.byDevice} kind="device" />
+            <BreakdownTable title={s.devices} rows={data.byDevice} kind="device" />
             <BreakdownTable title={s.pages} rows={data.bySourcePage} />
           </div>
           <div>
             <h3 className="mb-3 text-sm font-semibold">{s.lifetime}</h3>
             <KpiGrid>
               <KpiTile label={s.spend} value={formatAmount(data.lifetime.spend, currency, intl)} />
-              <KpiTile label={s.effectiveCpm} value={formatAmount(data.lifetime.effectiveCpm, currency, intl)} />
-              <KpiTile label={s.effectiveCpc} value={formatAmount(data.lifetime.effectiveCpc, currency, intl)} />
+              <KpiTile label={s.cpm} value={formatAmount(data.lifetime.effectiveCpm, currency, intl)} />
+              <KpiTile label={s.cpc} value={formatAmount(data.lifetime.effectiveCpc, currency, intl)} />
               <KpiTile
                 label={s.lifetimeTotals}
                 value={n.format(data.lifetime.impressions)}
