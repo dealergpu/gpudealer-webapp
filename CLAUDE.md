@@ -1105,7 +1105,7 @@ Rules:
   provider links.
 - SEO: provider pages are indexed when `isProviderIndexable()` (offerings
   or a description); GPU pages only when they have prices. The page robots
-  meta, `sitemap.ts` and `llms.txt` all use the same rules. `/compute/compare`
+  meta, `sitemaps/sitemap.ts` and `llms.txt` all use the same rules. `/compute/compare`
   is never in the sitemap. Compute pages carry BreadcrumbList JSON-LD
   (`breadcrumbJsonLd()` in `src/lib/site.ts`); provider pages add an
   Organization with their public prices as Offers.
@@ -1143,7 +1143,7 @@ Routing (`src/middleware.ts`, `src/i18n/config.ts`):
 - Every page lives under `src/app/[lang]/` (the root layout is
   `[lang]/layout.tsx`). Unprefixed requests are **rewritten** to `/en/...`;
   `/en/...` is never public and 308-redirects to the unprefixed URL.
-  Route handlers (`auth/callback`, `sitemap.ts`, `robots.ts`, `llms.txt`,
+  Route handlers (`auth/callback`, `sitemap.xml` + `sitemaps/`, `robots.ts`, `llms.txt`,
   `opengraph-image`) stay at the app root, outside `[lang]`.
 - First-time visitors from mainland China (`CF-IPCountry: CN`, set by
   Cloudflare) are 307-redirected to `/zh`. A `NEXT_LOCALE` cookie (set by the

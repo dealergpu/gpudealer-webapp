@@ -41,22 +41,57 @@ export function breadcrumbJsonLd(trail: [name: string, path: string][], locale: 
 }
 
 const PAGE_SIZE = 100; // API maximum
-const MAX_PAGES = 400; // 40k URLs — safely under the 50k-per-sitemap limit
+const MAX_PAGES = 400; // 40k listings
+const PARALLEL_PAGES = 10; // API pages fetched at once
+
+/** Published listings per child sitemap (×2 URLs, one per language). */
+export const LISTINGS_PER_SITEMAP = 1000;
+const PAGES_PER_SITEMAP = LISTINGS_PER_SITEMAP / PAGE_SIZE;
+
+/** Number of published listings, or null if the API call failed. */
+export async function countPublishedListings(): Promise<number | null> {
+  try {
+    const res = await getListings({ status: ListingStatus.PUBLISHED, limit: 1, page: 1 });
+    return res.pagination.total;
+  } catch {
+    return null;
+  }
+}
 
 /**
- * Every published listing, paged through the public API. Used by the sitemap
- * and llms.txt; returns whatever it managed to fetch if a page fails.
+ * Published listings on API pages [firstPage, firstPage + pageCount), fetched
+ * in parallel batches. Pages that fail are skipped, so callers get whatever
+ * could be fetched.
  */
-export async function getAllPublishedListings(): Promise<Listing[]> {
+async function getPublishedListingPages(firstPage: number, pageCount: number): Promise<Listing[]> {
   const listings: Listing[] = [];
-  for (let page = 1; page <= MAX_PAGES; page++) {
-    try {
-      const res = await getListings({ status: ListingStatus.PUBLISHED, limit: PAGE_SIZE, page });
-      listings.push(...res.data);
-      if (page >= res.pagination.totalPages) break;
-    } catch {
-      break;
-    }
+  for (let offset = 0; offset < pageCount; offset += PARALLEL_PAGES) {
+    const pages = Array.from({ length: Math.min(PARALLEL_PAGES, pageCount - offset) }, (_, i) => firstPage + offset + i);
+    const results = await Promise.allSettled(
+      pages.map((page) => getListings({ status: ListingStatus.PUBLISHED, limit: PAGE_SIZE, page })),
+    );
+    for (const result of results) if (result.status === "fulfilled") listings.push(...result.value.data);
   }
   return listings;
+}
+
+/** The published listings for one child sitemap (`chunk` starts at 0). */
+export function getPublishedListingsForSitemap(chunk: number): Promise<Listing[]> {
+  return getPublishedListingPages(chunk * PAGES_PER_SITEMAP + 1, PAGES_PER_SITEMAP);
+}
+
+/**
+ * Every published listing (up to MAX_PAGES pages), paged through the public
+ * API. Used by llms.txt and city pages; returns whatever it managed to fetch
+ * if a page fails.
+ */
+export async function getAllPublishedListings(): Promise<Listing[]> {
+  let first;
+  try {
+    first = await getListings({ status: ListingStatus.PUBLISHED, limit: PAGE_SIZE, page: 1 });
+  } catch {
+    return [];
+  }
+  const remaining = Math.min(first.pagination.totalPages, MAX_PAGES) - 1;
+  return remaining > 0 ? [...first.data, ...(await getPublishedListingPages(2, remaining))] : first.data;
 }

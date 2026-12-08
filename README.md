@@ -80,7 +80,7 @@ src/
     [lang]/             All pages (home, gpus, listing, sell, request, dashboard,
                         saved, user, compute, account, sign-in/up, legal pages)
     auth/callback/      Supabase auth callback
-    sitemap.ts, robots.ts, llms.txt/, opengraph-image.tsx
+    sitemap.xml/ (index), sitemaps/ (child sitemaps), robots.ts, llms.txt/, opengraph-image.tsx
   components/           UI and feature components
   hooks/                Shared React hooks
   i18n/                 Locale config, server/client helpers, locales/en.json + zh.json
